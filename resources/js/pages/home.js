@@ -68,7 +68,7 @@ export async function loadHomeResearch(container) {
         clearSectionCards(container, 'research-card');
 
         try {
-            const response = await getResearchList();
+            const response = await getResearchList({ page: 1, per_page: MAX_HOME_ITEMS });
             const rawData = extractData(response);
 
             if (!Array.isArray(rawData) || rawData.length === 0) {
@@ -138,7 +138,7 @@ export async function loadHomeNews(container) {
         clearSectionCards(container, 'news-card');
 
         try {
-            const response = await getNewsList();
+            const response = await getNewsList({ page: 1, per_page: MAX_HOME_ITEMS });
             const rawData = extractData(response);
 
             if (!Array.isArray(rawData) || rawData.length === 0) {
@@ -208,7 +208,7 @@ export async function loadHomeAchievements(container) {
         clearSectionCards(container, 'achievement-card');
 
         try {
-            const response = await getAchievementList();
+            const response = await getAchievementList({ page: 1, per_page: MAX_HOME_ITEMS });
             const rawData = extractData(response);
 
             if (!Array.isArray(rawData) || rawData.length === 0) {

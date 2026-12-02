@@ -53,5 +53,7 @@
                 </noscript>
             @endif
         </div>
+
+        <div class="catalog-pagination" data-achievement-pagination hidden></div>
     </div>
 @endsection

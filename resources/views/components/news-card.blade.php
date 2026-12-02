@@ -20,7 +20,7 @@
         ? $image
         : (str_starts_with($image, 'images/') ? asset($image) : asset('storage/' . ltrim($image, '/')));
     $visibleExcerpt = $excerpt
-        ? trim(preg_replace('/[ \t]{2,}/', ' ', preg_replace('/\s*\[\[(?:RESEARCH|NEWS|ACHIEVEMENT)_IMAGES\]\]\s*/i', ' ', (string) $excerpt)))
+        ? trim(preg_replace('/\s+/u', ' ', preg_replace('/\s*\[\[(?:RESEARCH|NEWS|ACHIEVEMENT)_IMAGES\]\]\s*/i', ' ', (string) $excerpt)))
         : '';
 @endphp
 
@@ -53,10 +53,10 @@
         @if ($visibleExcerpt)
             <p class="news-card__excerpt">
                 {{ $visibleExcerpt }}
-                @if ($readMore)
-                    <a href="{{ $href }}" class="news-card__more">Baca Selengkapnya</a>
-                @endif
             </p>
+            @if ($readMore)
+                <a href="{{ $href }}" class="news-card__more">Baca Selengkapnya</a>
+            @endif
         @endif
 
         @if ($actionText)

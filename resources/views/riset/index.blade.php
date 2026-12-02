@@ -33,5 +33,7 @@
                 </div>
             </noscript>
         </div>
+
+        <div class="catalog-pagination" data-research-pagination hidden></div>
     </div>
 @endsection

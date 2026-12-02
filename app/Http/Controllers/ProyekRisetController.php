@@ -10,12 +10,33 @@ class ProyekRisetController extends Controller
 {
     use HandlesImageUploads;
 
-    public function index()
+    public function index(Request $request)
     {
-        $proyek = ProyekRiset::with('admin')
+        $query = ProyekRiset::with('admin')
             ->orderByDesc('created_at')
-            ->orderByDesc('proyek_id')
-            ->get();
+            ->orderByDesc('proyek_id');
+
+        // Keep legacy unpaginated payload unless a pagination parameter is requested.
+        if ($request->has('page') || $request->has('per_page')) {
+            $requestedPerPage = (int) $request->query('per_page', 5);
+            $perPage = $requestedPerPage > 0 ? min(50, $requestedPerPage) : 5;
+            $paginator = $query->paginate($perPage);
+
+            return response()->json([
+                'message' => 'Daftar proyek riset berhasil diambil',
+                'data'    => $paginator->items(),
+                'meta'    => [
+                    'current_page' => $paginator->currentPage(),
+                    'last_page'    => $paginator->lastPage(),
+                    'per_page'     => $paginator->perPage(),
+                    'total'        => $paginator->total(),
+                    'from'         => $paginator->firstItem(),
+                    'to'           => $paginator->lastItem(),
+                ],
+            ], 200);
+        }
+
+        $proyek = $query->get();
 
         return response()->json([
             'message' => 'Daftar proyek riset berhasil diambil',

@@ -10,12 +10,32 @@ class PrestasiPencapaianController extends Controller
 {
     use HandlesImageUploads;
 
-    public function index()
+    public function index(Request $request)
     {
-        $prestasi = PrestasiPencapaian::with('proyekRiset')
+        $query = PrestasiPencapaian::with('proyekRiset')
             ->orderByDesc('created_at')
-            ->orderByDesc('prestasi_id')
-            ->get();
+            ->orderByDesc('prestasi_id');
+
+        // Keep legacy bare array response unless a pagination parameter is requested.
+        if ($request->has('page') || $request->has('per_page')) {
+            $requestedPerPage = (int) $request->query('per_page', 6);
+            $perPage = $requestedPerPage > 0 ? min(50, $requestedPerPage) : 6;
+            $paginator = $query->paginate($perPage);
+
+            return response()->json([
+                'data' => $paginator->items(),
+                'meta' => [
+                    'current_page' => $paginator->currentPage(),
+                    'last_page'    => $paginator->lastPage(),
+                    'per_page'     => $paginator->perPage(),
+                    'total'        => $paginator->total(),
+                    'from'         => $paginator->firstItem(),
+                    'to'           => $paginator->lastItem(),
+                ],
+            ]);
+        }
+
+        $prestasi = $query->get();
 
         return response()->json($prestasi);
     }

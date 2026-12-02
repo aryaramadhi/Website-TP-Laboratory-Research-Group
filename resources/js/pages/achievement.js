@@ -1,7 +1,16 @@
 import { getAchievementList, getAchievementById } from '../api/achievement.js';
 import { extractData } from '../api/client.js';
+import {
+    getPageFromUrl,
+    syncPageUrl,
+    extractPaginationMeta,
+    scrollCatalogIntoView,
+    clearPagination,
+    renderPagination,
+} from '../components/pagination.js';
 
 export const NEUTRAL_AUTHOR = 'TP Laboratory Research Group';
+export const ACHIEVEMENT_PER_PAGE = 6;
 export const DEFAULT_ACHIEVEMENT_IMAGE = '/images/home/achievement-1.jpg';
 export const DEFAULT_DETAIL_IMAGE = '/images/achievements/detail-featured.jpg';
 
@@ -132,6 +141,12 @@ export function stripGalleryMarkers(text) {
         .trim();
 }
 
+export function formatCardDescription(text) {
+    return stripGalleryMarkers(text)
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
 export function mapAchievementItem(raw) {
     if (!raw || typeof raw !== 'object') {
         return null;
@@ -216,7 +231,7 @@ export function renderAchievementCard(item) {
         ? ''
         : escapeHtml(rawCandidate);
 
-    const visibleDescription = stripGalleryMarkers(item.description);
+    const visibleDescription = formatCardDescription(item.description);
     const safeVisibleDescription = escapeHtml(visibleDescription);
 
     const hasMetaClass = item.badge ? 'achievement-card--has-meta' : '';
@@ -430,6 +445,11 @@ export async function loadAchievementCatalog(catalogContainer) {
     const errorEl = catalogContainer.querySelector('[data-achievement-state="error"]');
     const errorMsgEl = catalogContainer.querySelector('[data-achievement-error-message]');
     const retryBtn = catalogContainer.querySelector('[data-achievement-retry]');
+    const paginationContainer = catalogContainer.parentElement?.querySelector('[data-achievement-pagination]')
+        || document.querySelector('[data-achievement-pagination]');
+
+    let currentPage = getPageFromUrl();
+    let activeRequestId = 0;
 
     function showState(stateName, message = '') {
         if (loadingEl) loadingEl.style.display = stateName === 'loading' ? 'flex' : 'none';
@@ -447,13 +467,31 @@ export async function loadAchievementCatalog(catalogContainer) {
         existingCards.forEach((card) => card.remove());
     }
 
-    async function fetchData() {
+    async function fetchData(page = currentPage, { scrollToTop = false, historyMode = null } = {}) {
+        const requestedPage = Number.isInteger(page) && page > 0 ? page : 1;
+        const requestId = ++activeRequestId;
+        currentPage = requestedPage;
+
         showState('loading');
         clearRenderedCards();
+        clearPagination(paginationContainer);
 
         try {
-            const response = await getAchievementList();
+            const response = await getAchievementList({ page: requestedPage, per_page: ACHIEVEMENT_PER_PAGE });
+            if (requestId !== activeRequestId) return;
+
             const rawData = extractData(response);
+            const meta = extractPaginationMeta(response, ACHIEVEMENT_PER_PAGE);
+
+            if (meta && meta.total > 0 && requestedPage > meta.lastPage) {
+                syncPageUrl(meta.lastPage, 'replace');
+                await fetchData(meta.lastPage, { scrollToTop: false, historyMode: null });
+                return;
+            }
+
+            if (historyMode) {
+                syncPageUrl(meta ? meta.currentPage : requestedPage, historyMode);
+            }
 
             if (!Array.isArray(rawData) || rawData.length === 0) {
                 showState('empty');
@@ -477,7 +515,20 @@ export async function loadAchievementCatalog(catalogContainer) {
             }
 
             catalogContainer.appendChild(fragment);
+
+            renderPagination(paginationContainer, meta, {
+                ariaLabel: 'Navigasi halaman prestasi dan pencapaian',
+                itemLabel: 'prestasi & pencapaian',
+                onPageChange: (nextPage) => {
+                    fetchData(nextPage, { scrollToTop: true, historyMode: 'push' });
+                },
+            });
+
+            if (scrollToTop) {
+                scrollCatalogIntoView(catalogContainer);
+            }
         } catch (error) {
+            if (requestId !== activeRequestId) return;
             const userMessage = error.message || 'Gagal memuat prestasi & pencapaian. Periksa koneksi internet atau server backend.';
             showState('error', userMessage);
         }
@@ -486,11 +537,21 @@ export async function loadAchievementCatalog(catalogContainer) {
     if (retryBtn && !retryBtn.dataset.boundRetry) {
         retryBtn.dataset.boundRetry = 'true';
         retryBtn.addEventListener('click', () => {
-            fetchData();
+            fetchData(currentPage);
         });
     }
 
-    await fetchData();
+    if (typeof window !== 'undefined' && !catalogContainer.dataset.boundPopstate) {
+        catalogContainer.dataset.boundPopstate = 'true';
+        window.addEventListener('popstate', () => {
+            const urlPage = getPageFromUrl();
+            if (urlPage !== currentPage) {
+                fetchData(urlPage, { scrollToTop: true, historyMode: null });
+            }
+        });
+    }
+
+    await fetchData(currentPage);
 }
 
 export async function loadAchievementDetail(detailContainer) {
@@ -640,6 +701,7 @@ export function initAchievementPage() {
 
 export default {
     NEUTRAL_AUTHOR,
+    ACHIEVEMENT_PER_PAGE,
     DEFAULT_ACHIEVEMENT_IMAGE,
     DEFAULT_DETAIL_IMAGE,
     isDocumentFile,
@@ -647,6 +709,8 @@ export default {
     escapeHtml,
     resolveAchievementAuthor,
     resolveAchievementDate,
+    stripGalleryMarkers,
+    formatCardDescription,
     mapAchievementItem,
     renderAchievementCard,
     renderDetailContent,

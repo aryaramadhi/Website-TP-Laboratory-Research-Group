@@ -82,6 +82,13 @@
     font-size: var(--font-size-body-1);
     line-height: var(--line-height-body-1);
     color: var(--color-black);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
 }
 
 .research-card__action {
@@ -183,6 +190,13 @@
     font-size: var(--font-size-body-1);
     line-height: var(--line-height-body-1);
     color: var(--color-black);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
 }
 
 .news-card__more {
@@ -328,8 +342,10 @@
     color: var(--color-primary-700);
     display: -webkit-box;
     -webkit-line-clamp: 3;
+    line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 /* Responsive adjustments */

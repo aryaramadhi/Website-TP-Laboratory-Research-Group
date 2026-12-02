@@ -1,7 +1,16 @@
 import { getNewsList, getNewsById } from '../api/news.js';
 import { extractData } from '../api/client.js';
+import {
+    getPageFromUrl,
+    syncPageUrl,
+    extractPaginationMeta,
+    scrollCatalogIntoView,
+    clearPagination,
+    renderPagination,
+} from '../components/pagination.js';
 
 export const NEUTRAL_AUTHOR = 'TP Laboratory Research Group';
+export const NEWS_PER_PAGE = 5;
 
 export function isDocumentFile(url) {
     if (!url || typeof url !== 'string') {
@@ -112,6 +121,12 @@ export function stripGalleryMarkers(text) {
         .trim();
 }
 
+export function formatCardExcerpt(text) {
+    return stripGalleryMarkers(text)
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
 export function mapNewsItem(raw) {
     if (!raw || typeof raw !== 'object') {
         return null;
@@ -174,7 +189,7 @@ export function renderNewsCard(item, index) {
     const safeRawImage = (typeof rawCandidate === 'string' && /^(javascript|data|vbscript):/i.test(rawCandidate.trim()))
         ? ''
         : escapeHtml(rawCandidate);
-    const safeVisibleExcerpt = escapeHtml(stripGalleryMarkers(item.excerpt));
+    const safeVisibleExcerpt = escapeHtml(formatCardExcerpt(item.excerpt));
 
     const actionHtml = !isReverse
         ? `<img src="/images/icons/chevron-right.png" alt="" class="news-card__link-icon" aria-hidden="true">
@@ -350,6 +365,11 @@ export async function loadNewsCatalog(catalogContainer) {
     const errorEl = catalogContainer.querySelector('[data-news-state="error"]');
     const errorMsgEl = catalogContainer.querySelector('[data-news-error-message]');
     const retryBtn = catalogContainer.querySelector('[data-news-retry]');
+    const paginationContainer = catalogContainer.parentElement?.querySelector('[data-news-pagination]')
+        || document.querySelector('[data-news-pagination]');
+
+    let currentPage = getPageFromUrl();
+    let activeRequestId = 0;
 
     function showState(stateName, message = '') {
         if (loadingEl) loadingEl.style.display = stateName === 'loading' ? 'flex' : 'none';
@@ -367,13 +387,31 @@ export async function loadNewsCatalog(catalogContainer) {
         existingCards.forEach((card) => card.remove());
     }
 
-    async function fetchData() {
+    async function fetchData(page = currentPage, { scrollToTop = false, historyMode = null } = {}) {
+        const requestedPage = Number.isInteger(page) && page > 0 ? page : 1;
+        const requestId = ++activeRequestId;
+        currentPage = requestedPage;
+
         showState('loading');
         clearRenderedCards();
+        clearPagination(paginationContainer);
 
         try {
-            const response = await getNewsList();
+            const response = await getNewsList({ page: requestedPage, per_page: NEWS_PER_PAGE });
+            if (requestId !== activeRequestId) return;
+
             const rawData = extractData(response);
+            const meta = extractPaginationMeta(response, NEWS_PER_PAGE);
+
+            if (meta && meta.total > 0 && requestedPage > meta.lastPage) {
+                syncPageUrl(meta.lastPage, 'replace');
+                await fetchData(meta.lastPage, { scrollToTop: false, historyMode: null });
+                return;
+            }
+
+            if (historyMode) {
+                syncPageUrl(meta ? meta.currentPage : requestedPage, historyMode);
+            }
 
             if (!Array.isArray(rawData) || rawData.length === 0) {
                 showState('empty');
@@ -397,7 +435,20 @@ export async function loadNewsCatalog(catalogContainer) {
             }
 
             catalogContainer.appendChild(fragment);
+
+            renderPagination(paginationContainer, meta, {
+                ariaLabel: 'Navigasi halaman katalog berita',
+                itemLabel: 'berita',
+                onPageChange: (nextPage) => {
+                    fetchData(nextPage, { scrollToTop: true, historyMode: 'push' });
+                },
+            });
+
+            if (scrollToTop) {
+                scrollCatalogIntoView(catalogContainer);
+            }
         } catch (error) {
+            if (requestId !== activeRequestId) return;
             const userMessage = error.message || 'Gagal memuat daftar berita. Periksa koneksi internet atau server backend.';
             showState('error', userMessage);
         }
@@ -406,11 +457,21 @@ export async function loadNewsCatalog(catalogContainer) {
     if (retryBtn && !retryBtn.dataset.boundRetry) {
         retryBtn.dataset.boundRetry = 'true';
         retryBtn.addEventListener('click', () => {
-            fetchData();
+            fetchData(currentPage);
         });
     }
 
-    await fetchData();
+    if (typeof window !== 'undefined' && !catalogContainer.dataset.boundPopstate) {
+        catalogContainer.dataset.boundPopstate = 'true';
+        window.addEventListener('popstate', () => {
+            const urlPage = getPageFromUrl();
+            if (urlPage !== currentPage) {
+                fetchData(urlPage, { scrollToTop: true, historyMode: null });
+            }
+        });
+    }
+
+    await fetchData(currentPage);
 }
 
 export async function loadNewsDetail(detailContainer) {
@@ -555,11 +616,14 @@ export function initNewsPage() {
 
 export default {
     NEUTRAL_AUTHOR,
+    NEWS_PER_PAGE,
     isDocumentFile,
     sanitizeImageUrl,
     escapeHtml,
     resolveNewsAuthor,
     formatIndonesianDate,
+    stripGalleryMarkers,
+    formatCardExcerpt,
     mapNewsItem,
     renderNewsCard,
     renderDetailContent,

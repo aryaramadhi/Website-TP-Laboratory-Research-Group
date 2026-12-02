@@ -10,12 +10,32 @@ class BeritaIsuController extends Controller
 {
     use HandlesImageUploads;
 
-    public function index()
+    public function index(Request $request)
     {
-        $berita = BeritaIsu::with('admin')
+        $query = BeritaIsu::with('admin')
             ->orderByDesc('created_at')
-            ->orderByDesc('berita_id')
-            ->get();
+            ->orderByDesc('berita_id');
+
+        // Keep legacy bare array response unless a pagination parameter is requested.
+        if ($request->has('page') || $request->has('per_page')) {
+            $requestedPerPage = (int) $request->query('per_page', 5);
+            $perPage = $requestedPerPage > 0 ? min(50, $requestedPerPage) : 5;
+            $paginator = $query->paginate($perPage);
+
+            return response()->json([
+                'data' => $paginator->items(),
+                'meta' => [
+                    'current_page' => $paginator->currentPage(),
+                    'last_page'    => $paginator->lastPage(),
+                    'per_page'     => $paginator->perPage(),
+                    'total'        => $paginator->total(),
+                    'from'         => $paginator->firstItem(),
+                    'to'           => $paginator->lastItem(),
+                ],
+            ]);
+        }
+
+        $berita = $query->get();
 
         return response()->json($berita);
     }

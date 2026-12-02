@@ -82,6 +82,42 @@ class ProyekRisetApiTest extends TestCase
         $this->assertEquals('Dr. Peneliti Baru', $response->json('data.0.penulis'));
     }
 
+    public function test_public_can_paginate_proyek_riset_with_five_items_per_page()
+    {
+        for ($i = 1; $i <= 7; $i++) {
+            ProyekRiset::create([
+                'judul_penelitian_simulasi' => 'Riset Ke-' . $i,
+                'penulis'                   => 'Dr. Eng. Tika Erna Putri',
+                'deskripsi_singkat'         => 'Deskripsi riset ke-' . $i,
+                'dokumentasi_visual_utama'  => 'images/research/riset-' . $i . '.jpg',
+                'tanggal_mulai'             => '2025-01-0' . $i,
+                'status_proyek'             => 'Selesai',
+                'admin_id'                  => $this->admin->admin_id,
+            ]);
+        }
+
+        $pageOne = $this->getJson('/api/proyek-riset?page=1&per_page=5');
+        $pageOne->assertStatus(200)
+            ->assertJsonCount(5, 'data')
+            ->assertJsonPath('meta.current_page', 1)
+            ->assertJsonPath('meta.last_page', 2)
+            ->assertJsonPath('meta.per_page', 5)
+            ->assertJsonPath('meta.total', 7)
+            ->assertJsonPath('meta.from', 1)
+            ->assertJsonPath('meta.to', 5)
+            ->assertJsonPath('data.0.judul_penelitian_simulasi', 'Riset Ke-7');
+
+        $pageTwo = $this->getJson('/api/proyek-riset?page=2');
+        $pageTwo->assertStatus(200)
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('meta.current_page', 2)
+            ->assertJsonPath('meta.last_page', 2)
+            ->assertJsonPath('meta.per_page', 5)
+            ->assertJsonPath('meta.from', 6)
+            ->assertJsonPath('meta.to', 7)
+            ->assertJsonPath('data.0.judul_penelitian_simulasi', 'Riset Ke-2');
+    }
+
     public function test_store_requires_main_image()
     {
         $response = $this->withHeader('Authorization', 'Bearer ' . $this->token)

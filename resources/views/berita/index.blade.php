@@ -52,5 +52,7 @@
                 </noscript>
             @endif
         </div>
+
+        <div class="catalog-pagination" data-news-pagination hidden></div>
     </div>
 @endsection

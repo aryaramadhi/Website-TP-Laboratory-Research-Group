@@ -69,6 +69,40 @@ class PrestasiPencapaianApiTest extends TestCase
         $this->assertEquals('Dr. Budi Santoso', $response->json('0.penulis'));
     }
 
+    public function test_public_can_paginate_prestasi_with_six_items_per_page()
+    {
+        for ($i = 1; $i <= 8; $i++) {
+            PrestasiPencapaian::create([
+                'nama_prestasi'   => 'Prestasi Ke-' . $i,
+                'penulis'         => 'TP Laboratory Research Group',
+                'gambar_utama'    => 'images/prestasi/prestasi-' . $i . '.jpg',
+                'tahun_diperoleh' => 2025,
+                'tingkat'         => 'Nasional',
+            ]);
+        }
+
+        $pageOne = $this->getJson('/api/prestasi-pencapaian?page=1&per_page=6');
+        $pageOne->assertStatus(200)
+            ->assertJsonCount(6, 'data')
+            ->assertJsonPath('meta.current_page', 1)
+            ->assertJsonPath('meta.last_page', 2)
+            ->assertJsonPath('meta.per_page', 6)
+            ->assertJsonPath('meta.total', 8)
+            ->assertJsonPath('meta.from', 1)
+            ->assertJsonPath('meta.to', 6)
+            ->assertJsonPath('data.0.nama_prestasi', 'Prestasi Ke-8');
+
+        $pageTwo = $this->getJson('/api/prestasi-pencapaian?page=2');
+        $pageTwo->assertStatus(200)
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('meta.current_page', 2)
+            ->assertJsonPath('meta.last_page', 2)
+            ->assertJsonPath('meta.per_page', 6)
+            ->assertJsonPath('meta.from', 7)
+            ->assertJsonPath('meta.to', 8)
+            ->assertJsonPath('data.0.nama_prestasi', 'Prestasi Ke-2');
+    }
+
     public function test_store_requires_main_image()
     {
         $response = $this->withHeader('Authorization', 'Bearer ' . $this->token)

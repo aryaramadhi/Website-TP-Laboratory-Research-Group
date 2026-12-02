@@ -62,6 +62,42 @@ class BeritaIsuApiTest extends TestCase
         $this->assertNotNull($response->json('0.image_url'));
     }
 
+    public function test_public_can_paginate_berita_with_five_items_per_page()
+    {
+        for ($i = 1; $i <= 7; $i++) {
+            BeritaIsu::create([
+                'judul_berita'        => 'Berita Ke-' . $i,
+                'penulis'             => 'Tim Redaksi TRE SV UGM',
+                'tanggal_rilis'       => '2025-10-0' . $i,
+                'isi_artikel_ringkas' => 'Konten berita ke-' . $i,
+                'gambar_pendukung'    => 'images/news/berita-' . $i . '.jpg',
+                'topik_utama'         => 'Riset',
+                'admin_id'            => $this->admin->admin_id,
+            ]);
+        }
+
+        $pageOne = $this->getJson('/api/berita-isu?page=1&per_page=5');
+        $pageOne->assertStatus(200)
+            ->assertJsonCount(5, 'data')
+            ->assertJsonPath('meta.current_page', 1)
+            ->assertJsonPath('meta.last_page', 2)
+            ->assertJsonPath('meta.per_page', 5)
+            ->assertJsonPath('meta.total', 7)
+            ->assertJsonPath('meta.from', 1)
+            ->assertJsonPath('meta.to', 5)
+            ->assertJsonPath('data.0.judul_berita', 'Berita Ke-7');
+
+        $pageTwo = $this->getJson('/api/berita-isu?page=2');
+        $pageTwo->assertStatus(200)
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('meta.current_page', 2)
+            ->assertJsonPath('meta.last_page', 2)
+            ->assertJsonPath('meta.per_page', 5)
+            ->assertJsonPath('meta.from', 6)
+            ->assertJsonPath('meta.to', 7)
+            ->assertJsonPath('data.0.judul_berita', 'Berita Ke-2');
+    }
+
     public function test_store_berita_requires_main_image()
     {
         $response = $this->withHeader('Authorization', 'Bearer ' . $this->token)
