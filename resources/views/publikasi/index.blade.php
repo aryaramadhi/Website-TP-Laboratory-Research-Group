@@ -44,8 +44,6 @@
                     {{-- Dynamically populated by publication.js --}}
                 </div>
             @endif
-
-            <div class="catalog-pagination" data-publication-pagination hidden></div>
         </div>
     </div>
 @endsection

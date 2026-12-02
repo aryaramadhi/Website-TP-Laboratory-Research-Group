@@ -1,16 +1,7 @@
 import { getPublicationList } from '../api/publication.js';
 import { extractData } from '../api/client.js';
-import {
-    getPageFromUrl,
-    syncPageUrl,
-    extractPaginationMeta,
-    scrollCatalogIntoView,
-    clearPagination,
-    renderPagination,
-} from '../components/pagination.js';
 
 export const NEUTRAL_AUTHOR = 'TP Laboratory Research Group';
-export const PUBLICATION_PER_PAGE = 5;
 
 export function sanitizeExternalLink(url) {
     if (!url || typeof url !== 'string') {
@@ -318,11 +309,6 @@ export async function loadPublicationList(pageContainer) {
     const retryBtn = pageContainer.querySelector('[data-publication-retry]');
     const accordionEl = pageContainer.querySelector('[data-publication-accordion]');
     const fallbackAccordion = accordionEl || pageContainer.querySelector('[data-accordion]');
-    const paginationContainer = pageContainer.querySelector('[data-publication-pagination]')
-        || document.querySelector('[data-publication-pagination]');
-
-    let currentPage = getPageFromUrl();
-    let activeRequestId = 0;
 
     function showState(stateName, message = '') {
         if (loadingEl) loadingEl.style.display = stateName === 'loading' ? 'flex' : 'none';
@@ -345,31 +331,15 @@ export async function loadPublicationList(pageContainer) {
         return;
     }
 
-    async function fetchData(page = currentPage, { scrollToTop = false, historyMode = null } = {}) {
-        const requestedPage = Number.isInteger(page) && page > 0 ? page : 1;
-        const requestId = ++activeRequestId;
-        currentPage = requestedPage;
-
+    async function fetchData() {
         showState('loading');
-        accordionEl.innerHTML = '';
-        clearPagination(paginationContainer);
+        if (accordionEl) {
+            accordionEl.innerHTML = '';
+        }
 
         try {
-            const response = await getPublicationList({ page: requestedPage, per_page: PUBLICATION_PER_PAGE });
-            if (requestId !== activeRequestId) return;
-
+            const response = await getPublicationList();
             const rawData = extractData(response);
-            const meta = extractPaginationMeta(response, PUBLICATION_PER_PAGE);
-
-            if (meta && meta.total > 0 && requestedPage > meta.lastPage) {
-                syncPageUrl(meta.lastPage, 'replace');
-                await fetchData(meta.lastPage, { scrollToTop: false, historyMode: null });
-                return;
-            }
-
-            if (historyMode) {
-                syncPageUrl(meta ? meta.currentPage : requestedPage, historyMode);
-            }
 
             if (!Array.isArray(rawData) || rawData.length === 0) {
                 showState('empty');
@@ -392,22 +362,12 @@ export async function loadPublicationList(pageContainer) {
                 .map((group, index) => renderAccordionItem(group.year, group.items, index === 0))
                 .join('');
 
-            accordionEl.innerHTML = html;
-            showState('content');
-
-            renderPagination(paginationContainer, meta, {
-                ariaLabel: 'Navigasi halaman katalog publikasi',
-                itemLabel: 'publikasi',
-                onPageChange: (nextPage) => {
-                    fetchData(nextPage, { scrollToTop: true, historyMode: 'push' });
-                },
-            });
-
-            if (scrollToTop) {
-                scrollCatalogIntoView(pageContainer);
+            if (accordionEl) {
+                accordionEl.innerHTML = html;
             }
+
+            showState('content');
         } catch (error) {
-            if (requestId !== activeRequestId) return;
             const message = error.message || 'Gagal memuat daftar publikasi. Periksa koneksi internet atau server backend.';
             showState('error', message);
         }
@@ -416,21 +376,11 @@ export async function loadPublicationList(pageContainer) {
     if (retryBtn && !retryBtn.dataset.boundRetry) {
         retryBtn.dataset.boundRetry = 'true';
         retryBtn.addEventListener('click', () => {
-            fetchData(currentPage);
+            fetchData();
         });
     }
 
-    if (typeof window !== 'undefined' && !pageContainer.dataset.boundPopstate) {
-        pageContainer.dataset.boundPopstate = 'true';
-        window.addEventListener('popstate', () => {
-            const urlPage = getPageFromUrl();
-            if (urlPage !== currentPage) {
-                fetchData(urlPage, { scrollToTop: true, historyMode: null });
-            }
-        });
-    }
-
-    await fetchData(currentPage);
+    await fetchData();
 }
 
 export function initPublicationPage() {
@@ -442,7 +392,6 @@ export function initPublicationPage() {
 
 export default {
     NEUTRAL_AUTHOR,
-    PUBLICATION_PER_PAGE,
     sanitizeExternalLink,
     escapeHtml,
     resolvePublicationAuthor,

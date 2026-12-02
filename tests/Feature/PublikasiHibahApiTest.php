@@ -64,43 +64,6 @@ class PublikasiHibahApiTest extends TestCase
         $this->assertEquals('Dr. Eng. Tika Erna Putri', $response->json('0.penulis'));
     }
 
-    public function test_public_can_paginate_publikasi_with_five_items_per_page()
-    {
-        for ($i = 1; $i <= 7; $i++) {
-            PublikasiHibah::create([
-                'jenis'                => 'Publikasi Simulasi',
-                'judul_karya_hibah'    => 'Publikasi Ke-' . $i,
-                'penulis'              => 'TP Laboratory Research Group',
-                'nama_jurnal_skema'    => 'Simulasi Katalog Internal',
-                'tahun'                => 2020 + $i,
-                'deskripsi_pencapaian' => 'Deskripsi simulasi publikasi ke-' . $i,
-                'admin_id'             => $this->admin->admin_id,
-            ]);
-        }
-
-        $pageOne = $this->getJson('/api/publikasi-hibah?page=1&per_page=5');
-        $pageOne->assertStatus(200)
-            ->assertJsonCount(5, 'data')
-            ->assertJsonPath('meta.current_page', 1)
-            ->assertJsonPath('meta.last_page', 2)
-            ->assertJsonPath('meta.per_page', 5)
-            ->assertJsonPath('meta.total', 7)
-            ->assertJsonPath('meta.from', 1)
-            ->assertJsonPath('meta.to', 5)
-            ->assertJsonPath('data.0.judul_karya_hibah', 'Publikasi Ke-7')
-            ->assertJsonPath('data.0.tahun', 2027);
-
-        $pageTwo = $this->getJson('/api/publikasi-hibah?page=2');
-        $pageTwo->assertStatus(200)
-            ->assertJsonCount(2, 'data')
-            ->assertJsonPath('meta.current_page', 2)
-            ->assertJsonPath('meta.last_page', 2)
-            ->assertJsonPath('meta.per_page', 5)
-            ->assertJsonPath('meta.from', 6)
-            ->assertJsonPath('meta.to', 7)
-            ->assertJsonPath('data.0.judul_karya_hibah', 'Publikasi Ke-2');
-    }
-
     public function test_admin_can_store_publikasi_and_sanitizes_dummy_link()
     {
         $response = $this->withHeader('Authorization', 'Bearer ' . $this->token)

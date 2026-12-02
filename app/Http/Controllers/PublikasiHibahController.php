@@ -7,33 +7,13 @@ use Illuminate\Http\Request;
 
 class PublikasiHibahController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
-        $query = PublikasiHibah::with(['admin', 'proyekRiset'])
+        $publikasi = PublikasiHibah::with(['admin', 'proyekRiset'])
             ->orderByDesc('tahun')
             ->orderByDesc('created_at')
-            ->orderByDesc('publikasi_hibah_id');
-
-        // Keep legacy bare array response unless a pagination parameter is requested.
-        if ($request->has('page') || $request->has('per_page')) {
-            $requestedPerPage = (int) $request->query('per_page', 5);
-            $perPage = $requestedPerPage > 0 ? min(50, $requestedPerPage) : 5;
-            $paginator = $query->paginate($perPage);
-
-            return response()->json([
-                'data' => $paginator->items(),
-                'meta' => [
-                    'current_page' => $paginator->currentPage(),
-                    'last_page'    => $paginator->lastPage(),
-                    'per_page'     => $paginator->perPage(),
-                    'total'        => $paginator->total(),
-                    'from'         => $paginator->firstItem(),
-                    'to'           => $paginator->lastItem(),
-                ],
-            ]);
-        }
-
-        $publikasi = $query->get();
+            ->orderByDesc('publikasi_hibah_id')
+            ->get();
 
         return response()->json($publikasi);
     }
