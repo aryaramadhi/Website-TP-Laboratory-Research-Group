@@ -3,6 +3,7 @@
 namespace App\Traits;
 
 use App\Models\BeritaIsu;
+use App\Models\MediaFile;
 use App\Models\PrestasiPencapaian;
 use App\Models\ProyekRiset;
 use Illuminate\Database\Eloquent\Model;
@@ -60,10 +61,43 @@ trait HandlesImageUploads
             return null;
         }
 
-        $extension = $file->getClientOriginalExtension() ?: 'jpg';
-        $fileName = Str::random(32) . '.' . strtolower($extension);
+        $cleanDir = trim($directory, '/');
+        $extension = strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: 'jpg');
+        $fileName = Str::random(32) . '.' . $extension;
+        $relativePath = ($cleanDir !== '' ? $cleanDir . '/' : '') . $fileName;
 
-        return $file->storeAs($directory, $fileName, 'public');
+        $realPath = $file->getRealPath();
+        $rawContents = ($realPath && is_readable($realPath)) ? @file_get_contents($realPath) : false;
+        $mimeType = $file->getMimeType() ?: $file->getClientMimeType() ?: 'application/octet-stream';
+
+        $storedOnDisk = false;
+        try {
+            $diskResult = $file->storeAs($cleanDir, $fileName, 'public');
+            if (is_string($diskResult) && $diskResult !== '') {
+                $relativePath = $diskResult;
+                $storedOnDisk = true;
+            }
+        } catch (\Throwable $e) {
+            $storedOnDisk = false;
+        }
+
+        $storedInDb = false;
+        if ($rawContents !== false) {
+            try {
+                MediaFile::storeContent($relativePath, $mimeType, $rawContents);
+                $storedInDb = true;
+            } catch (\Throwable $e) {
+                $storedInDb = false;
+            }
+        }
+
+        if (!$storedOnDisk && !$storedInDb) {
+            throw ValidationException::withMessages([
+                'image' => ['Gagal menyimpan file yang diunggah.'],
+            ]);
+        }
+
+        return $relativePath;
     }
 
     /**
@@ -87,6 +121,8 @@ trait HandlesImageUploads
         if (Storage::disk('public')->exists($cleanPath)) {
             Storage::disk('public')->delete($cleanPath);
         }
+
+        MediaFile::deleteByPath($cleanPath);
     }
 
     /**

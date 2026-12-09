@@ -124,7 +124,7 @@ export function mapNewsItem(raw) {
     const date = raw.tanggal_rilis ?? raw.date ?? '';
     const category = raw.topik_utama ?? raw.category ?? '';
 
-    const rawImage = raw.gambar_pendukung ?? raw.main_image ?? raw.image ?? null;
+    const rawImage = raw.gambar_pendukung || raw.image_url || raw.main_image || raw.image || null;
     const isDoc = isDocumentFile(rawImage);
     const imageUrl = isDoc
         ? '/images/news/news-1.jpg'

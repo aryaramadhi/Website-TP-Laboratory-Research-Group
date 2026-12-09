@@ -121,7 +121,7 @@ export function mapResearchItem(raw) {
     const date = raw.tanggal_mulai ?? raw.date ?? '';
     const finishDate = raw.tanggal_selesai ?? raw.finish_date ?? null;
 
-    const rawImage = raw.dokumentasi_visual_utama ?? raw.main_image ?? raw.image ?? null;
+    const rawImage = raw.dokumentasi_visual_utama || raw.image_url || raw.main_image || raw.image || null;
     const imageUrl = sanitizeImageUrl(rawImage, '/images/research/research-1.jpg');
     const directAuthor = raw.penulis ?? raw.author ?? raw.peneliti ?? null;
     const rawAuthor = typeof directAuthor === 'string' ? directAuthor.trim() : '';

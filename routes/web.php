@@ -1,6 +1,12 @@
 <?php
 
+use App\Http\Controllers\StorageMediaController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/storage/{path}', [StorageMediaController::class, 'show'])
+    ->where('path', '.*')
+    ->name('storage.show');
+
 Route::get('/', function () {
     return view('home.index');
 })->name('home');
