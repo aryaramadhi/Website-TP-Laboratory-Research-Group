@@ -82,6 +82,12 @@
     font-size: var(--font-size-body-1);
     line-height: var(--line-height-body-1);
     color: var(--color-black);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: break-word;
 }
 
 .research-card__action {
@@ -183,13 +189,19 @@
     font-size: var(--font-size-body-1);
     line-height: var(--line-height-body-1);
     color: var(--color-black);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: break-word;
 }
 
 .news-card__more {
     color: var(--color-primary-300);
     font-weight: 700;
     text-decoration: underline;
-    margin-left: 6px;
+    align-self: flex-start;
 }
 
 .news-card__more:hover {
@@ -328,8 +340,10 @@
     color: var(--color-primary-700);
     display: -webkit-box;
     -webkit-line-clamp: 3;
+    line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
+    overflow-wrap: break-word;
 }
 
 /* Responsive adjustments */

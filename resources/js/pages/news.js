@@ -1,5 +1,8 @@
 import { getNewsList, getNewsById } from '../api/news.js';
 import { extractData } from '../api/client.js';
+import { stripGalleryMarkers, formatPreviewText } from '../utils/text.js';
+
+export { stripGalleryMarkers, formatPreviewText };
 
 export const NEUTRAL_AUTHOR = 'TP Laboratory Research Group';
 
@@ -104,13 +107,6 @@ export function formatIndonesianDate(dateString) {
     }
 }
 
-export function stripGalleryMarkers(text) {
-    if (typeof text !== 'string') return '';
-    return text
-        .replace(/\s*\[\[(?:RESEARCH|NEWS|ACHIEVEMENT)_IMAGES\]\]\s*/gi, ' ')
-        .replace(/[ \t]{2,}/g, ' ')
-        .trim();
-}
 
 export function mapNewsItem(raw) {
     if (!raw || typeof raw !== 'object') {
@@ -174,7 +170,7 @@ export function renderNewsCard(item, index) {
     const safeRawImage = (typeof rawCandidate === 'string' && /^(javascript|data|vbscript):/i.test(rawCandidate.trim()))
         ? ''
         : escapeHtml(rawCandidate);
-    const safeVisibleExcerpt = escapeHtml(stripGalleryMarkers(item.excerpt));
+    const safeVisibleExcerpt = escapeHtml(formatPreviewText(item.excerpt));
 
     const actionHtml = !isReverse
         ? `<img src="/images/icons/chevron-right.png" alt="" class="news-card__link-icon" aria-hidden="true">

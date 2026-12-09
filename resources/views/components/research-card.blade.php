@@ -19,9 +19,7 @@
     $imageUrl = (str_starts_with($image, 'http://') || str_starts_with($image, 'https://'))
         ? $image
         : (str_starts_with($image, 'images/') ? asset($image) : asset('storage/' . ltrim($image, '/')));
-    $visibleExcerpt = $excerpt
-        ? trim(preg_replace('/[ \t]{2,}/', ' ', preg_replace('/\s*\[\[(?:RESEARCH|NEWS|ACHIEVEMENT)_IMAGES\]\]\s*/i', ' ', (string) $excerpt)))
-        : '';
+    $visibleExcerpt = \App\Support\TextPreview::format($excerpt);
 @endphp
 
 <article {{ $attributes->class(['card', 'research-card', 'editable-item', 'research-card--reverse' => $reverse]) }}

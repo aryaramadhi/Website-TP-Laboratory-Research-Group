@@ -19,9 +19,7 @@
             ? $image
             : (str_starts_with($image, 'images/') ? asset($image) : asset('storage/' . ltrim($image, '/'))))
         : asset('images/home/achievement-1.jpg');
-    $visibleDescription = $description
-        ? trim(preg_replace('/[ \t]{2,}/', ' ', preg_replace('/\s*\[\[(?:RESEARCH|NEWS|ACHIEVEMENT)_IMAGES\]\]\s*/i', ' ', (string) $description)))
-        : '';
+    $visibleDescription = \App\Support\TextPreview::format($description);
 @endphp
 
 <article {{ $attributes->class(['card', 'achievement-card', 'editable-item', 'achievement-card--has-meta' => !empty($date)]) }}

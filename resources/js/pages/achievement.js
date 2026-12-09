@@ -1,5 +1,8 @@
 import { getAchievementList, getAchievementById } from '../api/achievement.js';
 import { extractData } from '../api/client.js';
+import { stripGalleryMarkers, formatPreviewText } from '../utils/text.js';
+
+export { stripGalleryMarkers, formatPreviewText };
 
 export const NEUTRAL_AUTHOR = 'TP Laboratory Research Group';
 export const DEFAULT_ACHIEVEMENT_IMAGE = '/images/home/achievement-1.jpg';
@@ -124,13 +127,6 @@ export function resolveAchievementDate(raw) {
     return { badge, isoDate, displayDate };
 }
 
-export function stripGalleryMarkers(text) {
-    if (typeof text !== 'string') return '';
-    return text
-        .replace(/\s*\[\[(?:RESEARCH|NEWS|ACHIEVEMENT)_IMAGES\]\]\s*/gi, ' ')
-        .replace(/[ \t]{2,}/g, ' ')
-        .trim();
-}
 
 export function mapAchievementItem(raw) {
     if (!raw || typeof raw !== 'object') {
@@ -216,7 +212,7 @@ export function renderAchievementCard(item) {
         ? ''
         : escapeHtml(rawCandidate);
 
-    const visibleDescription = stripGalleryMarkers(item.description);
+    const visibleDescription = formatPreviewText(item.description);
     const safeVisibleDescription = escapeHtml(visibleDescription);
 
     const hasMetaClass = item.badge ? 'achievement-card--has-meta' : '';
