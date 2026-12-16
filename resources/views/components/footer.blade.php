@@ -63,8 +63,8 @@
                     </li>
                     <li class="footer__contact-item">
                         <img src="{{ asset('images/icons/phone.png') }}" alt="Telepon" class="footer__contact-icon">
-                        <a href="tel:+6201234567890" class="footer__contact-link">
-                            +62 01234567890
+                        <a href="tel:+6285228799047" class="footer__contact-link">
+                            +62 852-2879-9047
                         </a>
                     </li>
                 </ul>

@@ -1,0 +1,96 @@
+.error-body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.error-body .navbar__actions {
+    display: none;
+}
+
+.error-main {
+    flex: 1 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(48px, 8vw, 88px) var(--container-padding);
+    background-color: var(--color-secondary-100);
+}
+
+.error-section {
+    width: 100%;
+    max-width: 620px;
+    margin: 0 auto;
+}
+
+.error-card {
+    background-color: var(--color-white);
+    border: 1px solid var(--color-secondary-200);
+    border-radius: var(--radius-lg);
+    padding: clamp(32px, 5vw, 52px) clamp(24px, 5vw, 48px);
+    text-align: center;
+    box-shadow: 0 12px 32px rgba(28, 28, 27, 0.06);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.error-card__icon-wrap {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background-color: var(--color-primary-100);
+    color: var(--color-primary-500);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.error-card__icon-wrap--server {
+    background-color: rgba(220, 38, 38, 0.1);
+    color: #b91c1c;
+}
+
+.error-card__code {
+    display: inline-block;
+    font-size: var(--font-size-body-2);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-primary-500);
+    background-color: var(--color-secondary-100);
+    border: 1px solid var(--color-secondary-200);
+    border-radius: 999px;
+    padding: 4px 14px;
+    margin-bottom: 14px;
+}
+
+.error-card__title {
+    font-size: clamp(26px, 4vw, 34px);
+    line-height: 1.25;
+    font-weight: 700;
+    color: var(--color-secondary-600);
+    margin-bottom: 12px;
+}
+
+.error-card__message {
+    font-size: var(--font-size-body-1);
+    line-height: 1.65;
+    color: var(--color-neutral-400);
+    max-width: 480px;
+    margin-bottom: 28px;
+}
+
+.error-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.error-card__btn {
+    min-width: 196px;
+    padding: 12px 24px;
+}

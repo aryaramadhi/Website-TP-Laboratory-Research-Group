@@ -548,6 +548,14 @@
     margin: 0;
 }
 
+.card-error-state__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
 .loading-spinner {
     width: 36px;
     height: 36px;

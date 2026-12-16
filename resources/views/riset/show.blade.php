@@ -41,7 +41,10 @@
 
             <div class="card-error-state" data-research-detail-error style="display: none;">
                 <p class="card-error-state__message" data-research-detail-error-message>Gagal memuat detail riset.</p>
-                <button type="button" class="button btn-retry" data-research-detail-retry style="display: none;">Coba Lagi</button>
+                <div class="card-error-state__actions">
+                    <button type="button" class="button btn-retry" data-research-detail-retry style="display: none;">Coba Lagi</button>
+                    <a href="{{ url('/') }}" class="button">Kembali ke Beranda</a>
+                </div>
             </div>
 
             <noscript>
