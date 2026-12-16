@@ -887,6 +887,7 @@ class CmsImageUploadAndSortingTest extends TestCase
         $nullablePublicationAuthor = $this->postJson('/api/publikasi-hibah', [
             'judul_karya_hibah' => 'Publikasi Tanpa Penulis API',
             'tahun' => 2026,
+            'tautan_eksternal' => 'https://doi.org/10.1000/nullable-author-test',
         ]);
         $nullablePublicationAuthor->assertStatus(201)
             ->assertJsonPath('data.penulis', null);
@@ -895,6 +896,7 @@ class CmsImageUploadAndSortingTest extends TestCase
             'judul_karya_hibah' => 'Publikasi Penulis Panjang',
             'penulis' => str_repeat('D', 256),
             'tahun' => 2026,
+            'tautan_eksternal' => 'https://doi.org/10.1000/overlong-author-test',
         ]);
         $overlongPublicationAuthor->assertStatus(422)
             ->assertJsonValidationErrors(['penulis']);

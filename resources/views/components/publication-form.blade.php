@@ -126,6 +126,7 @@
                     name="doi"
                     class="form-input"
                     placeholder="https://doi.org/..."
+                    required
                 >
                 <div class="form-field-error" id="{{ $id }}-doi-error" role="alert" style="display: none;">
                     <svg class="form-error-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

@@ -64,7 +64,7 @@ class PublikasiHibahApiTest extends TestCase
         $this->assertEquals('Dr. Eng. Tika Erna Putri', $response->json('0.penulis'));
     }
 
-    public function test_admin_can_store_publikasi_and_sanitizes_dummy_link()
+    public function test_admin_can_store_publikasi_and_expands_bare_doi_link()
     {
         $response = $this->withHeader('Authorization', 'Bearer ' . $this->token)
             ->postJson('/api/publikasi-hibah', [
@@ -74,19 +74,19 @@ class PublikasiHibahApiTest extends TestCase
                 'nama_jurnal_skema'    => 'IEEE Transactions on Medical Imaging',
                 'tahun'                => 2026,
                 'deskripsi_pencapaian' => 'Deskripsi publikasi riset',
-                'tautan_eksternal'     => 'https://',
+                'tautan_eksternal'     => '10.1000/xyz123',
                 'proyek_id'            => $this->proyek->proyek_id,
             ]);
 
         $response->assertStatus(201)
             ->assertJsonPath('data.judul_karya_hibah', 'Penerapan Deep Learning pada Citra Medis')
             ->assertJsonPath('data.penulis', 'Prof. Hendra')
-            ->assertJsonPath('data.tautan_eksternal', null);
+            ->assertJsonPath('data.tautan_eksternal', 'https://doi.org/10.1000/xyz123');
 
         $this->assertDatabaseHas('publikasi_hibah', [
             'judul_karya_hibah' => 'Penerapan Deep Learning pada Citra Medis',
             'penulis'           => 'Prof. Hendra',
-            'tautan_eksternal'  => null,
+            'tautan_eksternal'  => 'https://doi.org/10.1000/xyz123',
             'proyek_id'         => $this->proyek->proyek_id,
         ]);
     }
@@ -128,8 +128,31 @@ class PublikasiHibahApiTest extends TestCase
         $this->assertDatabaseMissing('publikasi_hibah', ['publikasi_hibah_id' => $publikasi->publikasi_hibah_id]);
     }
 
-    public function test_admin_cannot_store_or_update_publikasi_with_invalid_external_url()
+    public function test_admin_cannot_store_or_update_publikasi_with_missing_or_invalid_external_url()
     {
+        $missingStoreResponse = $this->withHeader('Authorization', 'Bearer ' . $this->token)
+            ->postJson('/api/publikasi-hibah', [
+                'judul_karya_hibah' => 'Publikasi Tanpa Link',
+                'penulis'           => 'Prof. Hendra',
+                'nama_jurnal_skema' => 'Jurnal Uji',
+                'tahun'             => 2026,
+            ]);
+
+        $missingStoreResponse->assertStatus(422)
+            ->assertJsonValidationErrors(['tautan_eksternal']);
+
+        $dummyStoreResponse = $this->withHeader('Authorization', 'Bearer ' . $this->token)
+            ->postJson('/api/publikasi-hibah', [
+                'judul_karya_hibah' => 'Publikasi Link Kosong',
+                'penulis'           => 'Prof. Hendra',
+                'nama_jurnal_skema' => 'Jurnal Uji',
+                'tahun'             => 2026,
+                'tautan_eksternal'  => 'https://',
+            ]);
+
+        $dummyStoreResponse->assertStatus(422)
+            ->assertJsonValidationErrors(['tautan_eksternal']);
+
         $storeResponse = $this->withHeader('Authorization', 'Bearer ' . $this->token)
             ->postJson('/api/publikasi-hibah', [
                 'judul_karya_hibah' => 'Publikasi Link Tidak Valid',
@@ -146,8 +169,17 @@ class PublikasiHibahApiTest extends TestCase
             'judul_karya_hibah' => 'Publikasi Valid Awal',
             'penulis'           => 'Prof. Hendra',
             'tahun'             => 2026,
+            'tautan_eksternal'  => 'https://doi.org/10.1000/valid-initial',
             'admin_id'          => $this->admin->admin_id,
         ]);
+
+        $emptyUpdateResponse = $this->withHeader('Authorization', 'Bearer ' . $this->token)
+            ->putJson('/api/publikasi-hibah/' . $publikasi->publikasi_hibah_id, [
+                'tautan_eksternal' => '',
+            ]);
+
+        $emptyUpdateResponse->assertStatus(422)
+            ->assertJsonValidationErrors(['tautan_eksternal']);
 
         $updateResponse = $this->withHeader('Authorization', 'Bearer ' . $this->token)
             ->putJson('/api/publikasi-hibah/' . $publikasi->publikasi_hibah_id, [
@@ -156,5 +188,22 @@ class PublikasiHibahApiTest extends TestCase
 
         $updateResponse->assertStatus(422)
             ->assertJsonValidationErrors(['tautan_eksternal']);
+    }
+
+    public function test_publication_form_modals_mark_doi_field_as_required()
+    {
+        $response = $this->get('/publikasi');
+
+        $response->assertStatus(200);
+        $html = $response->getContent();
+
+        $this->assertMatchesRegularExpression(
+            '/<input[^>]*id="publication-modal-doi"[^>]*\brequired\b/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/<input[^>]*id="edit-publication-modal-doi"[^>]*\brequired\b/s',
+            $html
+        );
     }
 }

@@ -964,6 +964,7 @@ const REQUIRED_FIELD_MESSAGES = {
     content: 'Isi konten wajib diisi.',
     journal: 'Nama jurnal wajib diisi.',
     year: 'Tahun wajib diisi.',
+    doi: 'DOI / tautan wajib diisi.',
 };
 
 export function isModalRequestInFlight(modal) {
@@ -997,7 +998,15 @@ export function validatePublicationDoiInput(form, modalId, resourceType) {
     if (!doiInput) return true;
 
     const raw = (doiInput.value || '').trim();
-    if (!raw) return true;
+    if (!raw) {
+        showFieldError(
+            doiInput,
+            `${modalId}-doi-error`,
+            REQUIRED_FIELD_MESSAGES.doi
+        );
+        doiInput.focus?.();
+        return false;
+    }
 
     const isBareDoi = /^10\.\d{4,9}\/[-._;()/:A-Za-z0-9]+$/.test(raw);
     let isValidHttpUrl = false;

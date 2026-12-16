@@ -38,7 +38,7 @@ class PublikasiHibahController extends Controller
             'nama_jurnal_skema'    => 'nullable|string',
             'tahun'                => 'nullable|integer',
             'deskripsi_pencapaian' => 'nullable|string',
-            'tautan_eksternal'     => 'nullable|url:http,https|max:255|unique:publikasi_hibah,tautan_eksternal',
+            'tautan_eksternal'     => 'required|url:http,https|max:255|unique:publikasi_hibah,tautan_eksternal',
             'proyek_id'            => 'nullable|exists:proyek_riset,proyek_id',
         ]);
 
@@ -83,7 +83,7 @@ class PublikasiHibahController extends Controller
             'nama_jurnal_skema'    => 'nullable|string',
             'tahun'                => 'nullable|integer',
             'deskripsi_pencapaian' => 'nullable|string',
-            'tautan_eksternal'     => 'nullable|url:http,https|max:255|unique:publikasi_hibah,tautan_eksternal,' . $id . ',publikasi_hibah_id',
+            'tautan_eksternal'     => 'sometimes|required|url:http,https|max:255|unique:publikasi_hibah,tautan_eksternal,' . $id . ',publikasi_hibah_id',
             'proyek_id'            => 'nullable|exists:proyek_riset,proyek_id',
         ]);
 
