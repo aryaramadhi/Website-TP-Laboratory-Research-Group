@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Admin;
+use App\Models\MediaFile;
 use App\Models\SiteSetting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -303,5 +304,39 @@ class SiteSettingsTest extends TestCase
             $res->assertSee('https://orcid.org/0000-0001-9687-1115', false);
             $res->assertSee('https://sinta.kemdiktisaintek.go.id/authors/profile/6670581', false);
         }
+    }
+
+    public function test_site_settings_uploads_sync_media_files_fallback_and_svg_security_headers(): void
+    {
+        Storage::fake('public');
+        $this->actingAsAdmin();
+
+        $safeSvg = UploadedFile::fake()->createWithContent(
+            'brand-logo.svg',
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" fill="#A98E5C"/></svg>'
+        );
+
+        $uploadRes = $this->post('/api/site-settings/header', ['logo' => $safeSvg], ['Accept' => 'application/json']);
+        $uploadRes->assertOk();
+
+        $logoPath = $uploadRes->json('data.header.logo_path');
+        $this->assertNotNull($logoPath);
+        Storage::disk('public')->assertExists($logoPath);
+        $this->assertNotNull(MediaFile::findByPath($logoPath));
+
+        // Simulate ephemeral disk loss: file removed from public disk, still served via MediaFile with SVG security headers
+        Storage::disk('public')->delete($logoPath);
+        Storage::disk('public')->assertMissing($logoPath);
+
+        $served = $this->get('/storage/' . $logoPath);
+        $served->assertOk()
+            ->assertHeader('Content-Type', 'image/svg+xml')
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->assertStringContainsString('sandbox', (string) $served->headers->get('Content-Security-Policy'));
+
+        // Reset removes both disk file and MediaFile record
+        $this->post('/api/site-settings/header', ['reset_logo' => '1'], ['Accept' => 'application/json'])
+            ->assertOk();
+        $this->assertNull(MediaFile::findByPath($logoPath));
     }
 }

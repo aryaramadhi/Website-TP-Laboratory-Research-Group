@@ -128,7 +128,7 @@ function validateHeroImageFile(file) {
 
         const ext = getFileExtension(file);
         const mime = (file.type || '').toLowerCase();
-        if (!HERO_ALLOWED_EXTS.includes(ext) || !HERO_ALLOWED_MIMES.includes(mime)) {
+        if (!HERO_ALLOWED_EXTS.includes(ext) || (mime && !HERO_ALLOWED_MIMES.includes(mime))) {
             resolve({ valid: false, message: 'Format gambar harus JPG, JPEG, PNG, atau WEBP.', previewUrl: null });
             return;
         }

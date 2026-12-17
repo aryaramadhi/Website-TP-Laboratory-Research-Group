@@ -2,6 +2,12 @@ export function closeDropdown() {
     const dropdown = document.querySelector('[data-profile-dropdown]');
     const toggle = document.querySelector('[data-profile-toggle]');
     if (dropdown) {
+        if (dropdown.contains(document.activeElement) && document.activeElement instanceof HTMLElement) {
+            document.activeElement.blur();
+            if (toggle instanceof HTMLElement) {
+                toggle.focus();
+            }
+        }
         dropdown.hidden = true;
         dropdown.setAttribute('aria-hidden', 'true');
     }

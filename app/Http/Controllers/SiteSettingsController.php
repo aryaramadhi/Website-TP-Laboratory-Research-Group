@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\MediaFile;
 use App\Models\SiteSetting;
 use DOMDocument;
 use DOMElement;
@@ -38,7 +39,7 @@ class SiteSettingsController extends Controller
         }
 
         $resetLogo = $request->boolean('reset_logo');
-        if (!$resetLogo && $request->hasFile('logo')) {
+        if (!$resetLogo && $request->file('logo') instanceof UploadedFile) {
             $this->validateLogoUpload($request, 'logo');
         }
 
@@ -102,7 +103,7 @@ class SiteSettingsController extends Controller
         $useHeaderLogo = $request->boolean('use_header_logo');
         $resetLogo = $request->boolean('reset_logo');
 
-        if (!$useHeaderLogo && !$resetLogo && $request->hasFile('logo')) {
+        if (!$useHeaderLogo && !$resetLogo && $request->file('logo') instanceof UploadedFile) {
             $this->validateLogoUpload($request, 'logo');
         }
 
@@ -433,17 +434,45 @@ class SiteSettingsController extends Controller
 
     private function storePublicFile(UploadedFile $file, string $directory): string
     {
+        $cleanDir = trim($directory, '/');
         $ext = strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: 'png');
         $fileName = Str::random(32) . '.' . $ext;
-        $stored = $file->storeAs(trim($directory, '/'), $fileName, 'public');
+        $relativePath = ($cleanDir !== '' ? $cleanDir . '/' : '') . $fileName;
 
-        if (!is_string($stored) || $stored === '') {
+        $realPath = $file->getRealPath();
+        $rawContents = ($realPath && is_readable($realPath)) ? @file_get_contents($realPath) : false;
+        $mimeType = $ext === 'svg'
+            ? 'image/svg+xml'
+            : ($file->getMimeType() ?: $file->getClientMimeType() ?: 'application/octet-stream');
+
+        $storedOnDisk = false;
+        try {
+            $stored = $file->storeAs($cleanDir, $fileName, 'public');
+            if (is_string($stored) && $stored !== '') {
+                $relativePath = $stored;
+                $storedOnDisk = true;
+            }
+        } catch (\Throwable) {
+            $storedOnDisk = false;
+        }
+
+        $storedInDb = false;
+        if ($rawContents !== false) {
+            try {
+                MediaFile::storeContent($relativePath, $mimeType, $rawContents);
+                $storedInDb = true;
+            } catch (\Throwable) {
+                $storedInDb = false;
+            }
+        }
+
+        if (!$storedOnDisk && !$storedInDb) {
             throw ValidationException::withMessages([
                 'image' => ['Gagal menyimpan file gambar ke storage.'],
             ]);
         }
 
-        return $stored;
+        return $relativePath;
     }
 
     private function deleteUploadedFileIfUnreferenced(string $path): void
@@ -461,5 +490,7 @@ class SiteSettingsController extends Controller
         if (Storage::disk('public')->exists($clean)) {
             Storage::disk('public')->delete($clean);
         }
+
+        MediaFile::deleteByPath($clean);
     }
 }

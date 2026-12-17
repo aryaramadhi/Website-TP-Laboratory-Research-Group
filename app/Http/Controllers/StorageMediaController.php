@@ -22,12 +22,11 @@ class StorageMediaController extends Controller
         if ($disk->exists($cleanPath)) {
             $contents = $disk->get($cleanPath);
             if ($contents !== null) {
-                $mimeType = $disk->mimeType($cleanPath) ?: $this->guessMimeType($cleanPath);
+                $mimeType = strtolower(pathinfo($cleanPath, PATHINFO_EXTENSION)) === 'svg'
+                    ? 'image/svg+xml'
+                    : ($disk->mimeType($cleanPath) ?: $this->guessMimeType($cleanPath));
 
-                return response($contents, 200, [
-                    'Content-Type' => $mimeType,
-                    'Cache-Control' => 'public, max-age=31536000',
-                ]);
+                return $this->mediaResponse($contents, $mimeType, $cleanPath);
             }
         }
 
@@ -35,14 +34,30 @@ class StorageMediaController extends Controller
         if ($mediaFile) {
             $binary = base64_decode($mediaFile->contents, true);
             if ($binary !== false) {
-                return response($binary, 200, [
-                    'Content-Type' => $mediaFile->mime_type ?: $this->guessMimeType($cleanPath),
-                    'Cache-Control' => 'public, max-age=31536000',
-                ]);
+                $mimeType = strtolower(pathinfo($cleanPath, PATHINFO_EXTENSION)) === 'svg'
+                    ? 'image/svg+xml'
+                    : ($mediaFile->mime_type ?: $this->guessMimeType($cleanPath));
+
+                return $this->mediaResponse($binary, $mimeType, $cleanPath);
             }
         }
 
         abort(404);
+    }
+
+    protected function mediaResponse(string $contents, string $mimeType, string $cleanPath): Response
+    {
+        $headers = [
+            'Content-Type' => $mimeType,
+            'Cache-Control' => 'public, max-age=31536000',
+            'X-Content-Type-Options' => 'nosniff',
+        ];
+
+        if ($mimeType === 'image/svg+xml' || strtolower(pathinfo($cleanPath, PATHINFO_EXTENSION)) === 'svg') {
+            $headers['Content-Security-Policy'] = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
+        }
+
+        return response($contents, 200, $headers);
     }
 
     protected function sanitizeRelativePath(string $path): ?string
