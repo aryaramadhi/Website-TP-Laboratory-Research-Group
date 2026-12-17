@@ -7,6 +7,7 @@ use App\Http\Controllers\ProyekRisetController;
 use App\Http\Controllers\PublikasiHibahController;
 use App\Http\Controllers\BeritaIsuController;
 use App\Http\Controllers\PrestasiPencapaianController;
+use App\Http\Controllers\SiteSettingsController;
 
 // Rute Publik
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
@@ -22,6 +23,8 @@ Route::get('/berita-isu/{id}', [BeritaIsuController::class, 'show']);
 
 Route::get('/prestasi-pencapaian', [PrestasiPencapaianController::class, 'index']);
 Route::get('/prestasi-pencapaian/{id}', [PrestasiPencapaianController::class, 'show']);
+
+Route::get('/site-settings', [SiteSettingsController::class, 'index']);
 
 // Rute Terlindungi (Admin Authentication via Sanctum)
 Route::middleware('auth:sanctum')->group(function () {
@@ -49,4 +52,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/prestasi-pencapaian', [PrestasiPencapaianController::class, 'store']);
     Route::match(['put', 'post'], '/prestasi-pencapaian/{id}', [PrestasiPencapaianController::class, 'update']);
     Route::delete('/prestasi-pencapaian/{id}', [PrestasiPencapaianController::class, 'destroy']);
+
+    // Pengaturan Website (Header, Footer, Hero Slider, Hero Banner)
+    Route::post('/site-settings/header', [SiteSettingsController::class, 'updateHeader']);
+    Route::post('/site-settings/footer', [SiteSettingsController::class, 'updateFooter']);
+    Route::post('/site-settings/hero-slider', [SiteSettingsController::class, 'updateHeroSlider']);
+    Route::post('/site-settings/hero-banner/{page}', [SiteSettingsController::class, 'updateHeroBanner']);
 });
