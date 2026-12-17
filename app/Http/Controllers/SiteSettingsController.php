@@ -214,6 +214,7 @@ class SiteSettingsController extends Controller
                 }
 
                 $updatedSlides[] = [
+                    'key'         => $default['key'],
                     'image'       => $imagePath,
                     'subtitle'    => array_key_exists('subtitle', $input)
                         ? trim((string) ($input['subtitle'] ?? ''))

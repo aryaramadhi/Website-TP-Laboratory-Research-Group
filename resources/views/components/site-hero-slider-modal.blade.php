@@ -66,8 +66,14 @@
                         </div>
                         <span class="form-helper-text">
                             Format JPG, JPEG, PNG, atau WEBP. Maksimal 2 MB, minimal 640x360 px (rasio 16:9 direkomendasikan).
-                            @if ($idx === 0)
-                                Gambar Slide 1 menjadi default Hero Banner halaman lain.
+                            @if (($slide['key'] ?? null) === 'riset')
+                                Gambar ini menjadi default Hero Banner halaman Katalog Riset.
+                            @elseif (($slide['key'] ?? null) === 'publikasi')
+                                Gambar ini menjadi default Hero Banner halaman Publikasi.
+                            @elseif (($slide['key'] ?? null) === 'berita')
+                                Gambar ini menjadi default Hero Banner halaman Berita.
+                            @elseif (($slide['key'] ?? null) === 'prestasi')
+                                Gambar ini menjadi default Hero Banner halaman Prestasi &amp; Pencapaian.
                             @endif
                         </span>
 

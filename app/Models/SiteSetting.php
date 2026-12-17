@@ -19,6 +19,13 @@ class SiteSetting extends Model
 
     public const BANNER_PAGES = ['riset', 'publikasi', 'berita', 'prestasi'];
 
+    public const BANNER_SOURCE_LABELS = [
+        'riset'     => 'Slide Katalog Riset pada Home',
+        'publikasi' => 'Slide Publikasi pada Home',
+        'berita'    => 'Slide Berita pada Home',
+        'prestasi'  => 'Slide Prestasi pada Home',
+    ];
+
     public const DEFAULT_FOOTER_DESCRIPTION = 'TP Laboratory adalah kelompok riset terapan di bidang energi terbarukan (fokus pada teknologi Building-Integrated Photovoltaics / BIPV dan panel surya) di bawah bimbingan Dr.Eng. Tika Erna Putri.';
 
     public const DEFAULT_FOOTER_ADDRESS = "Departemen Teknik Elektro dan Informatika (DTEDI), Sekolah Vokasi UGM\nJl. Yacaranda, Sekip Unit IV, Bulaksumur, Yogyakarta 55281";
@@ -37,6 +44,7 @@ class SiteSetting extends Model
         return [
             [
                 'index'         => 0,
+                'key'           => 'home',
                 'label'         => 'Beranda',
                 'default_image' => 'images/home/hero-bg.jpg',
                 'image'         => 'images/home/hero-bg.jpg',
@@ -48,6 +56,7 @@ class SiteSetting extends Model
             ],
             [
                 'index'         => 1,
+                'key'           => 'riset',
                 'label'         => 'Katalog Riset',
                 'default_image' => 'images/research/hero-bg.jpg',
                 'image'         => 'images/research/hero-bg.jpg',
@@ -59,6 +68,7 @@ class SiteSetting extends Model
             ],
             [
                 'index'         => 2,
+                'key'           => 'publikasi',
                 'label'         => 'Publikasi',
                 'default_image' => 'images/publication/hero-bg.jpg',
                 'image'         => 'images/publication/hero-bg.jpg',
@@ -70,6 +80,7 @@ class SiteSetting extends Model
             ],
             [
                 'index'         => 3,
+                'key'           => 'berita',
                 'label'         => 'Berita',
                 'default_image' => 'images/news/hero-bg.jpg',
                 'image'         => 'images/news/hero-bg.jpg',
@@ -81,6 +92,7 @@ class SiteSetting extends Model
             ],
             [
                 'index'         => 4,
+                'key'           => 'prestasi',
                 'label'         => 'Prestasi & Pencapaian',
                 'default_image' => 'images/achievements/hero-bg.jpg',
                 'image'         => 'images/achievements/hero-bg.jpg',
@@ -221,11 +233,19 @@ class SiteSetting extends Model
             }
         }
 
+        $storedByKey = [];
+        foreach ($storedSlides as $storedSlide) {
+            if (is_array($storedSlide) && !empty($storedSlide['key']) && is_string($storedSlide['key'])) {
+                $storedByKey[$storedSlide['key']] = $storedSlide;
+            }
+        }
+
         $heroSlides = [];
+        $slidesByKey = [];
         foreach (self::defaultHeroSlides() as $index => $defaultSlide) {
-            $override = isset($storedSlides[$index]) && is_array($storedSlides[$index])
-                ? $storedSlides[$index]
-                : [];
+            $slideKey = $defaultSlide['key'];
+            $override = $storedByKey[$slideKey]
+                ?? (isset($storedSlides[$index]) && is_array($storedSlides[$index]) ? $storedSlides[$index] : []);
 
             $imagePath = self::normalizePathOrNull($override['image'] ?? null) ?? $defaultSlide['default_image'];
             $isCustomImage = $imagePath !== $defaultSlide['default_image'];
@@ -239,8 +259,9 @@ class SiteSetting extends Model
                 ? trim((string) ($override['description'] ?? ''))
                 : $defaultSlide['description'];
 
-            $heroSlides[] = [
+            $slideData = [
                 'index'            => $index,
+                'key'              => $slideKey,
                 'label'            => $defaultSlide['label'],
                 'default_image'    => $defaultSlide['default_image'],
                 'image'            => $imagePath,
@@ -252,15 +273,19 @@ class SiteSetting extends Model
                 'cta'              => $defaultSlide['cta'],
                 'cta_url'          => $defaultSlide['cta_url'],
             ];
-        }
 
-        $homeBannerImagePath = $heroSlides[0]['image'];
-        $homeBannerImageUrl = $heroSlides[0]['image_url'];
+            $heroSlides[] = $slideData;
+            $slidesByKey[$slideKey] = $slideData;
+        }
 
         $heroBanners = [];
         foreach (self::BANNER_PAGES as $page) {
             $sourceKey = "hero_banner_{$page}_source";
             $imageKey = "hero_banner_{$page}_image";
+
+            $matchedSlide = $slidesByKey[$page] ?? $heroSlides[0];
+            $homeImagePath = $matchedSlide['image'];
+            $homeImageUrl = $matchedSlide['image_url'];
 
             $rawSource = $rows[$sourceKey] ?? 'home';
             $customImagePath = self::normalizePathOrNull($rows[$imageKey] ?? null);
@@ -270,12 +295,16 @@ class SiteSetting extends Model
             $heroBanners[$page] = [
                 'page'                => $page,
                 'source'              => $source,
+                'home_slide_key'      => $matchedSlide['key'],
+                'home_slide_index'    => $matchedSlide['index'],
+                'home_slide_number'   => $matchedSlide['index'] + 1,
+                'home_slide_label'    => self::BANNER_SOURCE_LABELS[$page] ?? ('Slide ' . ($matchedSlide['index'] + 1) . ' pada Home'),
                 'custom_image'        => $customImagePath,
                 'custom_image_url'    => $customImageUrl,
-                'home_image'          => $homeBannerImagePath,
-                'home_image_url'      => $homeBannerImageUrl,
-                'effective_image'     => $source === 'custom' && $customImagePath ? $customImagePath : $homeBannerImagePath,
-                'effective_image_url' => $source === 'custom' && $customImageUrl ? $customImageUrl : $homeBannerImageUrl,
+                'home_image'          => $homeImagePath,
+                'home_image_url'      => $homeImageUrl,
+                'effective_image'     => $source === 'custom' && $customImagePath ? $customImagePath : $homeImagePath,
+                'effective_image_url' => $source === 'custom' && $customImageUrl ? $customImageUrl : $homeImageUrl,
             ];
         }
 

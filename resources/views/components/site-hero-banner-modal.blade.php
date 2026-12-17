@@ -29,7 +29,7 @@
                 <label for="site-banner-source-select" class="form-label">Sumber Gambar Hero Banner</label>
                 <div class="form-select-group">
                     <select id="site-banner-source-select" name="source" class="form-select" data-banner-source-select>
-                        <option value="home">Mengikuti gambar Home (Slide 1)</option>
+                        <option value="home" data-banner-home-option>Mengikuti slide Home yang sesuai</option>
                         <option value="custom">Menggunakan gambar khusus halaman</option>
                     </select>
                     <svg class="form-select-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

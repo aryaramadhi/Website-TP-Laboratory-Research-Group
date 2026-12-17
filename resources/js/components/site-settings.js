@@ -31,6 +31,13 @@ const BANNER_MODAL_TITLES = {
     prestasi: 'Pengaturan Hero Prestasi',
 };
 
+const BANNER_SOURCE_LABELS = {
+    riset: 'Slide Katalog Riset pada Home',
+    publikasi: 'Slide Publikasi pada Home',
+    berita: 'Slide Berita pada Home',
+    prestasi: 'Slide Prestasi pada Home',
+};
+
 let currentSettings = null;
 let toastTimer = null;
 const objectUrls = new Set();
@@ -546,6 +553,13 @@ function updateHeroBannerPreview(modal, settings, page, previewOverrideUrl = nul
     const banner = settings?.hero_banners?.[page];
     if (!banner) return;
 
+    const sourceLabel = banner.home_slide_label || BANNER_SOURCE_LABELS[page] || 'Slide Home';
+    const slideNumber = banner.home_slide_number ? ` (Slide ${banner.home_slide_number})` : '';
+    const homeOption = modal.querySelector('[data-banner-home-option]');
+    if (homeOption) {
+        homeOption.textContent = `Mengikuti ${sourceLabel}${slideNumber}`;
+    }
+
     const source = modal.querySelector('[data-banner-source-select]')?.value || 'home';
     const uploadGroup = modal.querySelector('[data-banner-custom-upload-group]');
     const fileInput = modal.querySelector('[data-banner-file-input]');
@@ -562,23 +576,23 @@ function updateHeroBannerPreview(modal, settings, page, previewOverrideUrl = nul
 
     if (source === 'home') {
         if (previewImg) previewImg.src = banner.home_image_url || '';
-        if (previewName) previewName.textContent = extractFilename(banner.home_image_url || '');
-        if (statusText) statusText.textContent = 'Mengikuti gambar Slide 1 Hero Slider Home secara otomatis.';
+        if (previewName) previewName.textContent = `${extractFilename(banner.home_image_url || '')} (${sourceLabel})`;
+        if (statusText) statusText.textContent = `Sumber gambar: ${sourceLabel}.`;
         if (resetBtn) resetBtn.hidden = true;
     } else if (selectedFile && previewOverrideUrl) {
         if (previewImg) previewImg.src = previewOverrideUrl;
         if (previewName) previewName.textContent = selectedFile.name;
-        if (statusText) statusText.textContent = 'Menggunakan gambar khusus halaman ini.';
+        if (statusText) statusText.textContent = `Sumber gambar: Gambar khusus halaman (berbeda dari ${sourceLabel}).`;
         if (resetBtn) resetBtn.hidden = false;
     } else if (!isReset && banner.custom_image_url) {
         if (previewImg) previewImg.src = banner.custom_image_url;
         if (previewName) previewName.textContent = extractFilename(banner.custom_image_url);
-        if (statusText) statusText.textContent = 'Menggunakan gambar khusus halaman ini.';
+        if (statusText) statusText.textContent = `Sumber gambar: Gambar khusus halaman (berbeda dari ${sourceLabel}).`;
         if (resetBtn) resetBtn.hidden = false;
     } else {
         if (previewImg) previewImg.src = banner.home_image_url || '';
-        if (previewName) previewName.textContent = extractFilename(banner.home_image_url || '');
-        if (statusText) statusText.textContent = 'Unggah gambar khusus untuk halaman ini (maksimal 2 MB).';
+        if (previewName) previewName.textContent = `${extractFilename(banner.home_image_url || '')} (${sourceLabel})`;
+        if (statusText) statusText.textContent = `Unggah gambar khusus untuk mengganti ${sourceLabel} (maksimal 2 MB).`;
         if (resetBtn) resetBtn.hidden = true;
     }
 }
