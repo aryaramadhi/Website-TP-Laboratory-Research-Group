@@ -1,8 +1,32 @@
+@php
+    $headerLogoUrl = $siteSettings['header']['logo_url'] ?? null;
+@endphp
+
 <header class="navbar">
     <div class="navbar__container">
-        <a href="{{ url('/') }}" class="navbar__brand">
-            TP Laboratory
-        </a>
+        <div class="navbar__brand-wrap">
+            <a href="{{ url('/') }}" class="navbar__brand" data-site-header-brand>
+                @if ($headerLogoUrl)
+                    <img src="{{ $headerLogoUrl }}" alt="TP Laboratory" class="navbar__brand-logo" data-site-header-logo>
+                @else
+                    <span class="navbar__brand-text" data-site-header-text>TP Laboratory</span>
+                @endif
+            </a>
+
+            <button
+                type="button"
+                class="site-edit-btn site-edit-btn--header"
+                data-site-settings-open="header"
+                aria-label="Edit Header"
+                title="Edit Header"
+                data-tooltip="Edit Header"
+            >
+                <svg class="site-edit-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+                    <path d="M15 5l4 4"></path>
+                </svg>
+            </button>
+        </div>
 
         <button type="button" class="navbar__toggle" aria-label="Toggle navigation" aria-expanded="false" data-nav-toggle>
             <span class="navbar__toggle-bar"></span>

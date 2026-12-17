@@ -13,14 +13,33 @@
     justify-content: space-between;
 }
 
+.navbar__brand-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    margin-right: auto;
+    min-width: 0;
+}
+
 .navbar__brand {
+    display: inline-flex;
+    align-items: center;
     color: var(--color-white);
     font-size: 30px;
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: -0.5px;
     white-space: nowrap;
-    margin-right: auto;
+    min-height: 36px;
+}
+
+.navbar__brand-logo {
+    display: block;
+    max-height: 44px;
+    max-width: 220px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
 }
 
 .navbar__toggle {
@@ -174,5 +193,10 @@
 
     .navbar__brand {
         font-size: clamp(22px, 5.5vw, 26px);
+    }
+
+    .navbar__brand-logo {
+        max-height: 34px;
+        max-width: 165px;
     }
 }
