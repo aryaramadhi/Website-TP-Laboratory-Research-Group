@@ -326,7 +326,7 @@
     font-size: 26px;
     line-height: 1.35;
     font-weight: 700;
-    color: var(--color-secondary-500);
+    color: var(--color-primary-300);
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
