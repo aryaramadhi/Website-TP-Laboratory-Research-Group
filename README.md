@@ -1,58 +1,232 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# TP Laboratory Research Group
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+*Official Website of TP Laboratory Research Group — Universitas Gadjah Mada*
 
-## About Laravel
+A web-based platform developed to introduce the TP Laboratory Research Group, showcase its research activities, publications, news, and achievements, and provide content management capabilities for administrators.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## About the Project
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+TP Laboratory Research Group is a research group website developed as part of *Proyek Aplikasi Dasar 1 (PAD1)* at Universitas Gadjah Mada.
 
-## Learning Laravel
+The platform serves as an information hub for visitors to explore the laboratory's research activities, academic publications, latest news, and achievements. It also provides administrative capabilities to manage website content.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Features
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Public Website
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- **Home Page** — Introduces the research group and highlights important information.
+- **Research Catalog** — Displays research projects and their details.
+- **Publications** — Presents academic publications and related information.
+- **News & Issues** — Shares the latest laboratory news and updates.
+- **Achievements** — Showcases research accomplishments and recognitions.
+- **Responsive Interface** — Provides an accessible experience across different screen sizes.
 
-## Agentic Development
+### Content Management
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- **Administrator Authentication** — Provides authenticated access to administrative functionality.
+- **Inline Administrator Mode** — Allows administrators to manage selected website content directly through the website interface.
+- **Global Site Settings** — Supports management of shared website content and configuration.
+- **Content Management** — Supports managing research projects, publications, news, and achievements.
+- **Media Management** — Supports uploading and managing website images.
 
-```bash
-composer require laravel/boost --dev
+## Technology Stack
 
-php artisan boost:install
+The project uses the following technologies:
+
+| Technology | Purpose |
+|---|---|
+| PHP | Backend programming language |
+| Laravel 13 | Web application framework |
+| Blade | Server-side templating |
+| JavaScript | Client-side interactions |
+| CSS | Website styling |
+| Vite | Frontend asset bundling |
+| SQLite / MySQL | Database options, depending on environment |
+
+The final technology list and versions should be verified against the actual project configuration.
+
+## Project Structure
+
+```text
+Website-TP-Laboratory-Research-Group/
+├── app/
+│   ├── Http/
+│   ├── Models/
+│   └── Providers/
+├── bootstrap/
+├── config/
+├── database/
+│   ├── migrations/
+│   └── seeders/
+├── public/
+│   └── images/
+├── resources/
+│   ├── css/
+│   ├── js/
+│   └── views/
+├── routes/
+├── storage/
+├── tests/
+├── docs/
+├── .env.example
+├── artisan
+├── composer.json
+├── package.json
+└── README.md
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+This structure is an overview. Refer to the repository for the complete implementation.
 
-## Contributing
+## Installation and Setup
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### Prerequisites
 
-## Code of Conduct
+Make sure the following tools are installed:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+- PHP 8.3 or later
+- Composer
+- Node.js and npm
+- A supported database engine
+- Git
 
-## Security Vulnerabilities
+### 1. Clone the Repository
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+git clone [https://github.com/aryaramadhi/Website-TP-Laboratory-Research-Group.git](https://github.com/aryaramadhi/Website-TP-Laboratory-Research-Group.git)
+cd Website-TP-Laboratory-Research-Group
+```
+
+### 2. Install Dependencies
+
+```bash
+composer install
+npm install
+```
+
+### 3. Configure Environment
+
+```bash
+cp .env.example .env
+```
+
+Configure the database connection and other required environment variables in the `.env` file.
+
+### 4. Generate Application Key
+
+```bash
+php artisan key:generate
+```
+
+### 5. Run Database Migrations
+
+```bash
+php artisan migrate
+```
+
+If seed data is required, consult the development setup instructions before running seeders.
+
+### 6. Build Frontend Assets
+
+For development:
+
+```bash
+npm run dev
+```
+
+For production:
+
+```bash
+npm run build
+```
+
+### 7. Start the Development Server
+
+```bash
+php artisan serve
+```
+
+Open the application at:
+
+```text
+[http://127.0.0.1:8000](http://127.0.0.1:8000)
+```
+
+## Environment Configuration
+
+The application uses environment variables defined in `.env`.
+
+Important configuration includes:
+
+- Application name and environment
+- Application URL
+- Database connection
+- Session configuration
+- Cache configuration
+- File storage configuration
+
+Never commit `.env` or expose sensitive credentials in the repository.
+
+## Screenshots
+
+Application screenshots will be added after the production deployment is completed.
+
+Planned screenshots:
+
+| Page | Description |
+|---|---|
+| Home | Main landing page |
+| Research Catalog | Research project listing |
+| Research Detail | Research project information |
+| Publications | Academic publication listing |
+| News | Laboratory news and updates |
+| Achievements | Research achievements |
+| Administrator Mode | Content management interface |
+
+See [`docs/screenshots/`](docs/screenshots/) for screenshot documentation.
+
+## Documentation
+
+Additional project documentation will be maintained in the `docs/` directory.
+
+Planned documentation includes:
+
+- Technical documentation
+- Application architecture
+- Database structure and relationships
+- Installation and development guide
+- Screenshots and interface documentation
+
+## Development Workflow
+
+The project uses Git for version control.
+
+Contributors are encouraged to:
+
+1. Create a dedicated branch for each feature or bug fix.
+2. Follow consistent commit message conventions.
+3. Test changes before submitting them.
+4. Submit changes through Pull Requests for review.
+5. Avoid committing environment files, credentials, dependencies, or generated files.
+
+## Contributors
+
+This project is developed collaboratively as part of Proyek Aplikasi Dasar 1 (PAD1), Universitas Gadjah Mada.
+
+| Contributor | Responsibility |
+|---|---|
+| Arya Ramadhi | Project Manager |
+| Atthariq Bagus Fadillah | UI/UX Designer |
+| Haydar Istma Ulhaq | Frontend Developer |
+| Anindya Pandu Kinasih | Backend / API Developer & Testing |
+
+Responsibilities should be updated if the team's final role assignments change.
+
+## Project Status
+
+The project is under development. Features, documentation, and deployment information may be updated as development progresses.
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+No license has been specified yet. Usage, modification, and redistribution terms should be determined by the project owner.
