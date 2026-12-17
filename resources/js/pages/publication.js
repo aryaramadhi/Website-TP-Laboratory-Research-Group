@@ -359,7 +359,7 @@ export async function loadPublicationList(pageContainer) {
             }
 
             const html = groups
-                .map((group, index) => renderAccordionItem(group.year, group.items, index === 0))
+                .map((group) => renderAccordionItem(group.year, group.items, false))
                 .join('');
 
             if (accordionEl) {
