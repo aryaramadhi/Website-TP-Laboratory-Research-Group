@@ -38,6 +38,15 @@
     <x-achievement-form id="edit-achievement-modal" :isEdit="true" />
     <x-delete-confirm-modal id="delete-confirm-modal" />
 
+    <x-site-header-modal />
+    <x-site-footer-modal />
+    <x-site-hero-slider-modal />
+    <x-site-hero-banner-modal />
+
+    <div class="site-toast" id="site-settings-toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="application/json" id="site-settings-initial-data">@json($siteSettings ?? [])</script>
+
     @stack('modals')
 </body>
 </html>
