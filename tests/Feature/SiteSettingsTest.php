@@ -48,9 +48,21 @@ class SiteSettingsTest extends TestCase
             ->assertJsonPath('data.footer.orcid_url', SiteSetting::DEFAULT_FOOTER_ORCID_URL)
             ->assertJsonPath('data.footer.sinta_url', SiteSetting::DEFAULT_FOOTER_SINTA_URL)
             ->assertJsonPath('data.hero_banners.riset.source', 'home')
+            ->assertJsonPath('data.hero_banners.riset.home_slide_key', 'riset')
+            ->assertJsonPath('data.hero_banners.riset.home_slide_number', 2)
+            ->assertJsonPath('data.hero_banners.riset.effective_image_url', '/images/research/hero-bg.jpg')
             ->assertJsonPath('data.hero_banners.publikasi.source', 'home')
+            ->assertJsonPath('data.hero_banners.publikasi.home_slide_key', 'publikasi')
+            ->assertJsonPath('data.hero_banners.publikasi.home_slide_number', 3)
+            ->assertJsonPath('data.hero_banners.publikasi.effective_image_url', '/images/publication/hero-bg.jpg')
             ->assertJsonPath('data.hero_banners.berita.source', 'home')
-            ->assertJsonPath('data.hero_banners.prestasi.source', 'home');
+            ->assertJsonPath('data.hero_banners.berita.home_slide_key', 'berita')
+            ->assertJsonPath('data.hero_banners.berita.home_slide_number', 4)
+            ->assertJsonPath('data.hero_banners.berita.effective_image_url', '/images/news/hero-bg.jpg')
+            ->assertJsonPath('data.hero_banners.prestasi.source', 'home')
+            ->assertJsonPath('data.hero_banners.prestasi.home_slide_key', 'prestasi')
+            ->assertJsonPath('data.hero_banners.prestasi.home_slide_number', 5)
+            ->assertJsonPath('data.hero_banners.prestasi.effective_image_url', '/images/achievements/hero-bg.jpg');
 
         $this->assertCount(5, $response->json('data.hero_slides'));
         $this->assertStringNotContainsString('password', json_encode($response->json('data')));
@@ -199,21 +211,34 @@ class SiteSettingsTest extends TestCase
             ->assertStatus(422)
             ->assertJsonValidationErrors(['slides.0.image']);
 
-        // Valid 16:9 image on Slide 1 updates Home and all pages following Home
+        // Changing Slide 1 (Beranda) does NOT change any subpage banner
         $homeImg1 = UploadedFile::fake()->image('home-slide-1.jpg', 1280, 720);
         $slidesPayload[0]['image'] = $homeImg1;
         $slidesPayload[0]['title'] = 'TP Laboratory Research';
         $sliderRes = $this->post('/api/site-settings/hero-slider', ['slides' => $slidesPayload], ['Accept' => 'application/json']);
         $sliderRes->assertOk()
-            ->assertJsonPath('data.hero_slides.0.title', 'TP Laboratory Research');
+            ->assertJsonPath('data.hero_slides.0.title', 'TP Laboratory Research')
+            ->assertJsonPath('data.hero_banners.riset.effective_image_url', '/images/research/hero-bg.jpg')
+            ->assertJsonPath('data.hero_banners.publikasi.effective_image_url', '/images/publication/hero-bg.jpg')
+            ->assertJsonPath('data.hero_banners.berita.effective_image_url', '/images/news/hero-bg.jpg')
+            ->assertJsonPath('data.hero_banners.prestasi.effective_image_url', '/images/achievements/hero-bg.jpg');
 
-        $homeSlide1Path = $sliderRes->json('data.hero_slides.0.image');
-        $homeSlide1Url = '/storage/' . $homeSlide1Path;
-        Storage::disk('public')->assertExists($homeSlide1Path);
-        $this->assertSame($homeSlide1Url, $sliderRes->json('data.hero_banners.riset.effective_image_url'));
-        $this->assertSame($homeSlide1Url, $sliderRes->json('data.hero_banners.publikasi.effective_image_url'));
+        unset($slidesPayload[0]['image']);
 
-        // Custom banner on Katalog Riset isolates riset from subsequent Home changes
+        // Changing Slide 2 (Riset) updates ONLY Katalog Riset banner
+        $risetSlideImg1 = UploadedFile::fake()->image('home-slide-riset-1.jpg', 1280, 720);
+        $slidesPayload[1]['image'] = $risetSlideImg1;
+        $risetSlideRes = $this->post('/api/site-settings/hero-slider', ['slides' => $slidesPayload], ['Accept' => 'application/json']);
+        $risetSlideRes->assertOk();
+
+        $risetSlidePath1 = $risetSlideRes->json('data.hero_slides.1.image');
+        Storage::disk('public')->assertExists($risetSlidePath1);
+        $this->assertSame('/storage/' . $risetSlidePath1, $risetSlideRes->json('data.hero_banners.riset.effective_image_url'));
+        $this->assertSame('/images/publication/hero-bg.jpg', $risetSlideRes->json('data.hero_banners.publikasi.effective_image_url'));
+        $this->assertSame('/images/news/hero-bg.jpg', $risetSlideRes->json('data.hero_banners.berita.effective_image_url'));
+        $this->assertSame('/images/achievements/hero-bg.jpg', $risetSlideRes->json('data.hero_banners.prestasi.effective_image_url'));
+
+        // Custom banner on Katalog Riset isolates riset from subsequent Slide 2 (Riset) changes
         $customRiset = UploadedFile::fake()->image('riset-custom.jpg', 1280, 720);
         $bannerRes = $this->post('/api/site-settings/hero-banner/riset', [
             'source' => 'custom',
@@ -224,27 +249,45 @@ class SiteSettingsTest extends TestCase
         $customRisetPath = $bannerRes->json('data.hero_banners.riset.custom_image');
         Storage::disk('public')->assertExists($customRisetPath);
 
-        // Change Home Slide 1 again: publikasi follows new Home, riset stays custom
-        $homeImg2 = UploadedFile::fake()->image('home-slide-1-v2.jpg', 1280, 720);
-        $slidesPayload[0]['image'] = $homeImg2;
+        // Update Slide 2 (Riset) and Slide 3 (Publikasi) on Home:
+        // riset stays custom; publikasi follows Slide 3; berita & prestasi stay untouched
+        $risetSlideImg2 = UploadedFile::fake()->image('home-slide-riset-2.jpg', 1280, 720);
+        $pubSlideImg = UploadedFile::fake()->image('home-slide-pub.jpg', 1280, 720);
+        $slidesPayload[1]['image'] = $risetSlideImg2;
+        $slidesPayload[2]['image'] = $pubSlideImg;
         $sliderRes2 = $this->post('/api/site-settings/hero-slider', ['slides' => $slidesPayload], ['Accept' => 'application/json']);
         $sliderRes2->assertOk();
 
-        $homeSlide1PathV2 = $sliderRes2->json('data.hero_slides.0.image');
-        $this->assertSame('/storage/' . $homeSlide1PathV2, $sliderRes2->json('data.hero_banners.publikasi.effective_image_url'));
+        $risetSlidePath2 = $sliderRes2->json('data.hero_slides.1.image');
+        $pubSlidePath = $sliderRes2->json('data.hero_slides.2.image');
         $this->assertSame('/storage/' . $customRisetPath, $sliderRes2->json('data.hero_banners.riset.effective_image_url'));
-        Storage::disk('public')->assertMissing($homeSlide1Path);
+        $this->assertSame('/storage/' . $pubSlidePath, $sliderRes2->json('data.hero_banners.publikasi.effective_image_url'));
+        $this->assertSame('/images/news/hero-bg.jpg', $sliderRes2->json('data.hero_banners.berita.effective_image_url'));
+        $this->assertSame('/images/achievements/hero-bg.jpg', $sliderRes2->json('data.hero_banners.prestasi.effective_image_url'));
+        Storage::disk('public')->assertMissing($risetSlidePath1);
 
-        // Reset riset back to Home: deletes custom file, keeps Home image intact
+        // Reset riset back to Home: deletes custom file, keeps Slide 2 Home image intact, and follows Slide 2
         $resetBanner = $this->post('/api/site-settings/hero-banner/riset', [
             'source'      => 'home',
             'reset_image' => '1',
         ], ['Accept' => 'application/json']);
         $resetBanner->assertOk()
             ->assertJsonPath('data.hero_banners.riset.source', 'home')
-            ->assertJsonPath('data.hero_banners.riset.effective_image_url', '/storage/' . $homeSlide1PathV2);
+            ->assertJsonPath('data.hero_banners.riset.effective_image_url', '/storage/' . $risetSlidePath2);
         Storage::disk('public')->assertMissing($customRisetPath);
-        Storage::disk('public')->assertExists($homeSlide1PathV2);
+        Storage::disk('public')->assertExists($risetSlidePath2);
+
+        // Update Slide 4 (Berita) and Slide 5 (Prestasi) and verify exact mapping
+        unset($slidesPayload[1]['image'], $slidesPayload[2]['image']);
+        $slidesPayload[3]['image'] = UploadedFile::fake()->image('home-slide-news.jpg', 1280, 720);
+        $slidesPayload[4]['image'] = UploadedFile::fake()->image('home-slide-ach.jpg', 1280, 720);
+        $sliderRes3 = $this->post('/api/site-settings/hero-slider', ['slides' => $slidesPayload], ['Accept' => 'application/json']);
+        $sliderRes3->assertOk();
+
+        $this->assertSame('/storage/' . $sliderRes3->json('data.hero_slides.3.image'), $sliderRes3->json('data.hero_banners.berita.effective_image_url'));
+        $this->assertSame('/storage/' . $sliderRes3->json('data.hero_slides.4.image'), $sliderRes3->json('data.hero_banners.prestasi.effective_image_url'));
+        $this->assertSame('/storage/' . $risetSlidePath2, $sliderRes3->json('data.hero_banners.riset.effective_image_url'));
+        $this->assertSame('/storage/' . $pubSlidePath, $sliderRes3->json('data.hero_banners.publikasi.effective_image_url'));
     }
 
     public function test_public_pages_render_three_column_footer_with_navigation_address_and_orcid_sinta(): void
