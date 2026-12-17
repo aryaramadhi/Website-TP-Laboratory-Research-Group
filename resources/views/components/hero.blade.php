@@ -3,11 +3,48 @@
     'subtitle' => null,
     'image' => null,
     'slides' => null,
+    'bannerPage' => null,
 ])
 
 @if ($title)
-    <section {{ $attributes->class(['hero', 'hero--banner']) }} style="{{ $image ? 'background-image: url(' . asset($image) . ');' : '' }}">
+    @php
+        $bannerLabels = [
+            'riset' => 'Hero Katalog Riset',
+            'publikasi' => 'Hero Publikasi',
+            'berita' => 'Hero Berita',
+            'prestasi' => 'Hero Prestasi',
+        ];
+        $isEditableBanner = $bannerPage && isset($bannerLabels[$bannerPage]);
+        $bannerImageUrl = $isEditableBanner
+            ? ($siteSettings['hero_banners'][$bannerPage]['effective_image_url'] ?? ($image ? asset($image) : ''))
+            : ($image ? asset($image) : '');
+        $editLabel = $isEditableBanner ? 'Edit ' . $bannerLabels[$bannerPage] : null;
+    @endphp
+
+    <section
+        {{ $attributes->class(['hero', 'hero--banner']) }}
+        style="{{ $bannerImageUrl ? "background-image: url('" . $bannerImageUrl . "');" : '' }}"
+        @if ($isEditableBanner) data-hero-banner-page="{{ $bannerPage }}" @endif
+    >
         <div class="hero__overlay"></div>
+
+        @if ($isEditableBanner)
+            <button
+                type="button"
+                class="site-edit-btn site-edit-btn--hero"
+                data-site-settings-open="hero-banner"
+                data-banner-page="{{ $bannerPage }}"
+                aria-label="{{ $editLabel }}"
+                title="{{ $editLabel }}"
+                data-tooltip="{{ $editLabel }}"
+            >
+                <svg class="site-edit-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+                    <path d="M15 5l4 4"></path>
+                </svg>
+            </button>
+        @endif
+
         <div class="hero__container">
             <div class="hero__text">
                 @if ($subtitle)
@@ -19,59 +56,34 @@
     </section>
 @else
     @php
-        $defaultSlides = [
-            [
-                'image' => 'images/home/hero-bg.jpg',
-                'subtitle' => 'Selamat Datang di',
-                'title' => 'TP Laboratory',
-                'description' => null,
-                'cta' => null,
-                'cta_url' => null,
-            ],
-            [
-                'image' => 'images/research/hero-bg.jpg',
-                'subtitle' => null,
-                'title' => 'Katalog Riset',
-                'description' => 'Telusuri penelitian yang sedang dan telah diselesaikan oleh grup kami.',
-                'cta' => 'Kunjungi Katalog Riset',
-                'cta_url' => url('/riset'),
-            ],
-            [
-                'image' => 'images/publication/hero-bg.jpg',
-                'subtitle' => null,
-                'title' => 'Publikasi',
-                'description' => 'Beberapa artikel jurnal dari hasil riset TP Laboratory yang dikelompokkan per tahun.',
-                'cta' => 'Kunjungi Publikasi',
-                'cta_url' => url('/publikasi'),
-            ],
-            [
-                'image' => 'images/news/hero-bg.jpg',
-                'subtitle' => null,
-                'title' => 'Berita',
-                'description' => 'Kabar terbaru mengenai kegiatan, seminar, kolaborasi, dan perkembangan di bidang energi terbarukan.',
-                'cta' => 'Baca Berita',
-                'cta_url' => url('/berita'),
-            ],
-            [
-                'image' => 'images/achievements/hero-bg.jpg',
-                'subtitle' => null,
-                'title' => 'Prestasi & Pencapaian',
-                'description' => 'Penghargaan, hibah, dan capaian tim TP Laboratory di tingkat nasional maupun internasional.',
-                'cta' => 'Lihat Prestasi',
-                'cta_url' => url('/prestasi'),
-            ],
-        ];
-
-        $slidesList = $slides ?? $defaultSlides;
+        $slidesList = $slides ?? ($siteSettings['hero_slides'] ?? []);
         $totalSlides = count($slidesList);
     @endphp
 
     <section {{ $attributes->class('hero') }} data-hero-slider aria-roledescription="carousel" aria-label="Hero Slider">
+        <button
+            type="button"
+            class="site-edit-btn site-edit-btn--hero"
+            data-site-settings-open="hero-slider"
+            aria-label="Edit Hero Slider Home"
+            title="Edit Hero Slider Home"
+            data-tooltip="Edit Hero Slider Home"
+        >
+            <svg class="site-edit-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+                <path d="M15 5l4 4"></path>
+            </svg>
+        </button>
+
         <div class="hero__track" data-slider-track>
             @foreach ($slidesList as $index => $slide)
+                @php
+                    $slideImgUrl = $slide['image_url'] ?? asset($slide['image'] ?? 'images/home/hero-bg.jpg');
+                    $ctaHref = !empty($slide['cta_url']) ? url($slide['cta_url']) : null;
+                @endphp
                 <div
                     class="hero__slide {{ $index === 0 ? 'hero__slide--active' : '' }}"
-                    style="background-image: url('{{ asset($slide['image']) }}');"
+                    style="background-image: url('{{ $slideImgUrl }}');"
                     role="group"
                     aria-roledescription="slide"
                     aria-label="Slide {{ $index + 1 }} dari {{ $totalSlides }}"
@@ -80,17 +92,13 @@
                     <div class="hero__overlay"></div>
                     <div class="hero__container">
                         <div class="hero__text">
-                            @if (!empty($slide['subtitle']))
-                                <span class="hero__subtitle">{{ $slide['subtitle'] }}</span>
-                            @endif
-                            <h2 class="hero__title">{{ $slide['title'] }}</h2>
-                            @if (!empty($slide['description']))
-                                <p class="hero__desc">{{ $slide['description'] }}</p>
-                            @endif
+                            <span class="hero__subtitle" data-slide-subtitle @if (empty($slide['subtitle'])) hidden @endif>{{ $slide['subtitle'] ?? '' }}</span>
+                            <h2 class="hero__title" data-slide-title>{{ $slide['title'] ?? '' }}</h2>
+                            <p class="hero__desc" data-slide-desc @if (empty($slide['description'])) hidden @endif>{{ $slide['description'] ?? '' }}</p>
                         </div>
-                        @if (!empty($slide['cta']) && !empty($slide['cta_url']))
+                        @if (!empty($slide['cta']) && $ctaHref)
                             <div class="hero__action">
-                                <a href="{{ $slide['cta_url'] }}" class="hero__cta">
+                                <a href="{{ $ctaHref }}" class="hero__cta">
                                     {{ $slide['cta'] }}
                                 </a>
                             </div>

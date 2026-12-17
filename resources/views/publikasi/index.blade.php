@@ -9,7 +9,7 @@
 @endphp
 
 @section('content')
-    <x-hero title="Publikasi" image="images/publication/hero-bg.jpg" />
+    <x-hero title="Publikasi" image="images/publication/hero-bg.jpg" banner-page="publikasi" />
 
     <div class="container publication-page" data-publication-page>
         <div class="publication-page__wrapper">

@@ -5,7 +5,7 @@
 @section('page', 'research')
 
 @section('content')
-    <x-hero title="Katalog Riset" image="images/research/hero-bg.jpg" />
+    <x-hero title="Katalog Riset" image="images/research/hero-bg.jpg" banner-page="riset" />
 
     <div class="container research-catalog">
         <div class="admin-action-bar">

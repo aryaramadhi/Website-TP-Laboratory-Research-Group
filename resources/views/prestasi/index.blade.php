@@ -9,7 +9,7 @@
 @endphp
 
 @section('content')
-    <x-hero title="Prestasi & Pencapaian" image="images/achievements/hero-bg.jpg" />
+    <x-hero title="Prestasi & Pencapaian" image="images/achievements/hero-bg.jpg" banner-page="prestasi" />
 
     <div class="container achievement-page" data-achievement-page>
         <div class="admin-action-bar">
