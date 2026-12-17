@@ -7,6 +7,7 @@
 }
 
 .footer__container {
+    position: relative;
     width: 100%;
     max-width: min(1480px, 95vw);
     margin: 0 auto;
@@ -20,13 +21,18 @@
     gap: 32px;
 }
 
-/* Brand Column - Left Block */
 .footer__col--brand {
     max-width: 440px;
     flex: 0 1 440px;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 16px;
+    min-width: 0;
+}
+
+.footer__brand-identity {
+    display: flex;
+    align-items: center;
 }
 
 .footer__brand-title {
@@ -37,6 +43,15 @@
     letter-spacing: -0.5px;
 }
 
+.footer__brand-logo {
+    display: block;
+    max-height: 56px;
+    max-width: 240px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
 .footer__brand-desc {
     font-size: var(--font-size-body-1);
     line-height: 1.6;
@@ -44,7 +59,13 @@
     opacity: 0.95;
 }
 
-/* Headings Group */
+.footer__brand-address {
+    font-size: var(--font-size-body-2);
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.88);
+    white-space: pre-line;
+}
+
 .footer__heading-group {
     display: flex;
     flex-direction: column;
@@ -68,7 +89,6 @@
     border-radius: var(--radius-sm);
 }
 
-/* Nav Column - grouped with Contact toward the right */
 .footer__col--nav {
     margin-left: auto;
     margin-right: clamp(48px, 6vw, 100px);
@@ -96,7 +116,7 @@
     font-weight: 700;
     text-decoration: none;
     opacity: 0.95;
-    transition: opacity 0.2s ease, transform 0.2s ease;
+    transition: opacity 0.2s ease, transform 0.2s ease, color 0.2s ease;
 }
 
 .footer__nav-link:hover {
@@ -105,15 +125,22 @@
     color: var(--color-primary-100);
 }
 
+.footer__nav-link:focus-visible {
+    outline: 2px solid var(--color-primary-100);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
 .footer__nav-icon {
     width: 16px;
     height: 16px;
     object-fit: contain;
+    flex-shrink: 0;
 }
 
-/* Contact Column - Right Block */
 .footer__col--contact {
     margin-right: 0;
+    min-width: 220px;
 }
 
 .footer__contact-list {
@@ -122,13 +149,14 @@
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 14px;
 }
 
 .footer__contact-item {
     display: flex;
     align-items: center;
     gap: 14px;
+    min-height: 36px;
 }
 
 .footer__contact-icon {
@@ -138,12 +166,39 @@
     flex-shrink: 0;
 }
 
+.footer__profile-badge {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+    flex-shrink: 0;
+    letter-spacing: -0.2px;
+}
+
+.footer__profile-badge--orcid {
+    background-color: #A6CE39;
+    color: #1C1C1B;
+}
+
+.footer__profile-badge--sinta {
+    background-color: var(--color-primary-200);
+    color: #151007;
+}
+
 .footer__contact-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     color: var(--color-white);
     font-size: var(--font-size-body-1);
     font-weight: 700;
     text-decoration: none;
-    word-break: break-all;
+    word-break: break-word;
     opacity: 0.95;
     transition: opacity 0.2s ease, color 0.2s ease;
 }
@@ -153,7 +208,19 @@
     color: var(--color-primary-100);
 }
 
-/* Full-Width Separator Line - spans edge-to-edge across entire viewport */
+.footer__contact-link:focus-visible {
+    outline: 2px solid var(--color-primary-100);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+.footer__external-icon {
+    width: 15px;
+    height: 15px;
+    opacity: 0.85;
+    flex-shrink: 0;
+}
+
 .footer__divider {
     width: 100%;
     height: 1px;
@@ -177,7 +244,6 @@
     opacity: 0.95;
 }
 
-/* Responsive */
 @media (max-width: 992px) {
     .footer__main {
         flex-wrap: wrap;
@@ -201,6 +267,10 @@
 }
 
 @media (max-width: 640px) {
+    .footer {
+        padding-top: 44px;
+    }
+
     .footer__main {
         flex-direction: column;
         gap: 32px;
@@ -208,5 +278,15 @@
 
     .footer__col--nav {
         margin-right: 0;
+    }
+
+    .footer__col--contact {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .footer__brand-logo {
+        max-height: 46px;
+        max-width: 200px;
     }
 }
