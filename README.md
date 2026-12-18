@@ -170,21 +170,43 @@ Never commit `.env` or expose sensitive credentials in the repository.
 
 ## Screenshots
 
-Application screenshots will be added after the production deployment is completed.
+The following screenshots showcase the deployed public-facing TP Laboratory Research Group website ([tp-lab.wasmer.app](https://tp-lab.wasmer.app/)). Capture details and route references are documented in [docs/screenshots/README.md](docs/screenshots/README.md).
 
-Planned screenshots:
+### Home Page
 
-| Page | Description |
-|---|---|
-| Home | Main landing page |
-| Research Catalog | Research project listing |
-| Research Detail | Research project information |
-| Publications | Academic publication listing |
-| News | Laboratory news and updates |
-| Achievements | Research achievements |
-| Administrator Mode | Content management interface |
+The main landing page introducing the TP Laboratory Research Group, showing the public navigation bar and five-slide hero carousel.
 
-See [`docs/screenshots/`](docs/screenshots/) for screenshot documentation.
+![Home Page](docs/screenshots/home.png)
+
+### Research Catalog
+
+A catalog of research projects available to visitors (`/riset`), displaying the page hero banner and project cards with status badges, thumbnails, excerpts, and detail links.
+
+![Research Catalog](docs/screenshots/research-catalog.png)
+
+### Research Detail
+
+Detailed information about an individual research project (`/riset/20`), presenting featured imagery, project title, date, researcher and supervisor attribution, project description, and supporting gallery photos.
+
+![Research Detail](docs/screenshots/research-detail.png)
+
+### Publications
+
+A collection of academic publications (`/publikasi`) organized in year-grouped accordions (`2024` and `2021`) with citation details and DOI links.
+
+![Publications](docs/screenshots/publications.png)
+
+### News & Issues
+
+Laboratory news and updates (`/berita`), showing the page hero banner and article cards with imagery, excerpts, and links to full articles.
+
+![News & Issues](docs/screenshots/news.png)
+
+### Achievements
+
+Research achievements and recognitions (`/prestasi`), displaying the page hero banner and award cards with event photos, year badges (`2025` and `2024`), titles, and summaries.
+
+![Achievements](docs/screenshots/achievements.png)
 
 ## Documentation
 
