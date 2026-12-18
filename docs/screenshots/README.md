@@ -1,22 +1,31 @@
-# Deployed Website Screenshots
+# Website Screenshot Documentation
 
-This directory stores public visitor screenshots of the deployed **TP Laboratory Research Group** website embedded in the repository [README.md](../../README.md).
+## Purpose
+
+This directory stores public visitor screenshots embedded in the repository [README.md](../../README.md). The collection serves as a general visual overview demonstrating the website's page structure, layout, and visitor-facing interface, rather than verifying the accuracy or finality of the displayed content.
+
+## Placeholder Content Notice
+
+> Current screenshots may contain temporary dummy or placeholder data, including sample images, banners, research titles, publications, news items, achievements, and descriptive text used during development. They are illustrative previews only and should not be interpreted as the final official content of TP Laboratory Research Group.
 
 ## Capture Information
 
-- **Scope:** Public visitor website only
+- **Scope:** Public visitor pages only
 - **Source URL:** `https://tp-lab.wasmer.app/`
 - **Viewport:** `1440 x 900` px (desktop, 100% browser zoom)
 - **Format:** PNG
-- **Note:** These screenshots represent the deployed website at the time of capture.
 
-## Screenshot List
+## Screenshot Reference
 
-| Filename | Deployed URL | Description |
+| Filename | Route | Page Purpose |
 | :--- | :--- | :--- |
-| `home.png` | `https://tp-lab.wasmer.app/` | Public homepage displaying the navigation bar (`TP Laboratory`, `Beranda`, `Katalog Riset`, `Publikasi`, `Berita`, `Prestasi & Pencapaian`) and the five-slide hero carousel on Slide 1. |
-| `research-catalog.png` | `https://tp-lab.wasmer.app/riset` | Public research catalog displaying the `Katalog Riset` hero banner and the BIPV research project card with its `Sedang Berjalan` status badge, imagery, summary excerpt, and detail link. |
-| `research-detail.png` | `https://tp-lab.wasmer.app/riset/20` | Individual research project detail page displaying the featured imagery, full BIPV project title, date (`1 Juli 2025`), researcher and supervisor attribution, project description, and supporting gallery photos. |
-| `publications.png` | `https://tp-lab.wasmer.app/publikasi` | Public publications page displaying the `Publikasi` hero banner and year-grouped accordions (`2024` expanded with full citation and DOI link, and `2021` below). |
-| `news.png` | `https://tp-lab.wasmer.app/berita` | Public news listing displaying the `Berita` hero banner and the BIPV news article card with imagery, summary excerpt, and `Lihat Detail Berita` link. |
-| `achievements.png` | `https://tp-lab.wasmer.app/prestasi` | Public achievements catalog displaying the `Prestasi & Pencapaian` hero banner and both achievement cards (`2025` EXPO TEDI and `2024` SNTT) with event photos, year badges, titles, and excerpts. |
+| `home.png` | `/` | Main entry point introducing the research group and providing navigation to the website's primary sections. |
+| `research-catalog.png` | `/riset` | Public catalog section designed for browsing and discovering research projects. |
+| `research-detail.png` | `/riset/{id}` | Detail page intended to present comprehensive information about an individual research project. |
+| `publications.png` | `/publikasi` | Public section for presenting academic publications and related publication information. |
+| `news.png` | `/berita` | Public section for sharing laboratory news, updates, and relevant information. |
+| `achievements.png` | `/prestasi` | Public section for presenting research accomplishments, recognitions, and achievements. |
+
+## Updating Screenshots
+
+The filenames above are intentionally kept stable so contributors can replace these PNG files with updated screenshots once official laboratory content is published, without modifying the Markdown image references in [README.md](../../README.md).

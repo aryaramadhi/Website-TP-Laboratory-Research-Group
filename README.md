@@ -170,41 +170,43 @@ Never commit `.env` or expose sensitive credentials in the repository.
 
 ## Screenshots
 
-The following screenshots showcase the deployed public-facing TP Laboratory Research Group website ([tp-lab.wasmer.app](https://tp-lab.wasmer.app/)). Capture details and route references are documented in [docs/screenshots/README.md](docs/screenshots/README.md).
+> The screenshots below provide an overview of the website's public-facing pages and interface structure. Some displayed images, titles, descriptions, and other content are temporary placeholder data used during development. They are illustrative previews and should not be interpreted as the final official content of TP Laboratory Research Group. The screenshots and displayed content may be updated as the website's official materials become available.
+
+See [docs/screenshots/README.md](docs/screenshots/README.md) for screenshot capture details and replacement guidelines.
 
 ### Home Page
 
-The main landing page introducing the TP Laboratory Research Group, showing the public navigation bar and five-slide hero carousel.
+The main entry point introducing the research group and providing navigation to the website's main public sections.
 
 ![Home Page](docs/screenshots/home.png)
 
 ### Research Catalog
 
-A catalog of research projects available to visitors (`/riset`), displaying the page hero banner and project cards with status badges, thumbnails, excerpts, and detail links.
+A public-facing section designed to help visitors browse and discover research projects conducted by the research group.
 
 ![Research Catalog](docs/screenshots/research-catalog.png)
 
 ### Research Detail
 
-Detailed information about an individual research project (`/riset/20`), presenting featured imagery, project title, date, researcher and supervisor attribution, project description, and supporting gallery photos.
+A detail page intended to present comprehensive information about an individual research project.
 
 ![Research Detail](docs/screenshots/research-detail.png)
 
 ### Publications
 
-A collection of academic publications (`/publikasi`) organized in year-grouped accordions (`2024` and `2021`) with citation details and DOI links.
+A section for presenting academic publications and related publication information.
 
 ![Publications](docs/screenshots/publications.png)
 
 ### News & Issues
 
-Laboratory news and updates (`/berita`), showing the page hero banner and article cards with imagery, excerpts, and links to full articles.
+A section for sharing laboratory news, updates, and relevant information with visitors.
 
 ![News & Issues](docs/screenshots/news.png)
 
 ### Achievements
 
-Research achievements and recognitions (`/prestasi`), displaying the page hero banner and award cards with event photos, year badges (`2025` and `2024`), titles, and summaries.
+A section for presenting research accomplishments, recognitions, and achievements.
 
 ![Achievements](docs/screenshots/achievements.png)
 
